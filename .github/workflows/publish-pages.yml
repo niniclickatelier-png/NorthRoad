@@ -4,10 +4,17 @@ on:
   push:
     branches: [development]
     paths:
-      - .github/workflows/publish-pages.yml
+      - '.github/workflows/publish-pages.yml'
+      - 'src/**'
+      - 'public/**'
+      - 'tests/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.js'
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -19,53 +26,37 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out NorthRoad development
+        uses: actions/checkout@v4
         with:
           ref: development
-          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
 
-      - name: Configure Vite base path for project pages
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("vite.config.js")
-          s = p.read_text()
-          marker = "export default defineConfig(async({command,isPreview})=>{"
-          base_line = "  const basePath=process.env.GITHUB_PAGES==='true'?'/NorthRoad/':'/'"
-          while base_line + "\\n" + base_line + "\\n" in s:
-              s = s.replace(base_line + "\\n" + base_line + "\\n", base_line + "\\n")
-          if base_line not in s:
-              s = s.replace(marker, marker + "\\n" + base_line, 1)
-          if "    base:basePath," not in s:
-              s = s.replace("  return {\\n    server:{headers},", "  return {\\n    base:basePath,\\n    server:{headers},", 1)
-          if "html.replaceAll('/cover.webp',basePath+artworkPath)" not in s:
-              s = s.replace("html.replaceAll('/cover.webp','/'+artworkPath)", "html.replaceAll('/cover.webp',basePath+artworkPath)", 1)
-          if "base:basePath" not in s or "basePath+artworkPath" not in s:
-              raise SystemExit("Vite Pages base-path patch did not apply.")
-          p.write_text(s)
-          PY
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add vite.config.js
-          git commit -m "Configure Vite asset paths for GitHub Pages" || true
-          git push origin HEAD:development
-
-      - uses: actions/setup-node@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
-      - name: Install and build
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build browser game
         env:
           GITHUB_PAGES: "true"
+        run: npm run build
+
+      - name: Run NorthRoad regression tests
         run: |
-          npm ci --no-audit --no-fund
-          npm run build
+          node --test \
+            tests/northroad-corridor.test.mjs \
+            tests/route-assets.test.mjs \
+            tests/weather.test.mjs \
+            tests/peugeot207.test.mjs
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
