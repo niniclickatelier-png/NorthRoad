@@ -38,9 +38,8 @@ export function block(g,m,x,y,z,w,h,d,r=.003){
   box.setIndex(boxGrid.index.clone())
   return piece(g,box,m,x,y,z)
 }
-// Silver on black, the Targa's original registration and year.
-// The stamping is drawn in millimetres for a slightly rounded 14" plate.
-export function numberPlate(flat=false){
+// Rear registration plate. Keep the legacy plate for the source car, but use a clean prototype mark on NorthRoad's hatchback.
+export function numberPlate(flat=false,peugeot=false){
   const canvas=document.createElement('canvas')
   const scale=flat?1:4
   canvas.width=356*scale;canvas.height=122*scale
@@ -55,8 +54,16 @@ export function numberPlate(flat=false){
     'M334 56 Q332 66 318 66 Q301 66 301 52 L301 39 Q301 26 314 26 H321 Q334 26 334 39 V83 Q334 97 321 97 H314 Q301 97 301 85'
   ].map(d=>new Path2D(d))
   g.fillStyle='#151513';g.fillRect(0,0,356,122)
-  g.lineCap='square';g.lineJoin='round'
-  for(const [ink,dx,dy,r] of [['#080706',.3,2,11.6],['#767269',.1,.3,10.2],['#e5e1cf',0,-.46,9.7]]){
+  if(peugeot){
+    g.fillStyle='#e7e5dc';g.fillRect(3,3,350,116)
+    g.fillStyle='#15365e';g.fillRect(3,3,38,116)
+    g.fillStyle='#f6f2dd';g.font='bold 15px Arial';g.textAlign='center'
+    g.fillText('EU',22,69)
+    g.fillStyle='#15191d';g.font='bold 58px Arial';g.fillText('NR 207',201,78)
+    g.fillStyle='#777b7a';g.fillRect(52,91,277,2)
+  }else{
+    g.lineCap='square';g.lineJoin='round'
+    for(const [ink,dx,dy,r] of [['#080706',.3,2,11.6],['#767269',.1,.3,10.2],['#e5e1cf',0,-.46,9.7]]){
     g.save();g.translate(dx,dy)
     g.lineWidth=r;g.strokeStyle=ink
     for(const p of dies)g.stroke(p)
@@ -66,11 +73,12 @@ export function numberPlate(flat=false){
     else g.rect(3,3,350,116)
     g.stroke()
     g.restore()
-  }
-  for(const x of [83,273])for(const y of [13,109]){
+    }
+    for(const x of [83,273])for(const y of [13,109]){
     g.beginPath();g.arc(x,y,3.56,0,PI*2);g.fillStyle='#958a77';g.fill()
     g.lineWidth=1.24;g.strokeStyle='#272523';g.stroke()
     g.fillStyle='#272523';g.fillRect(x-2,y-.52,4,1.04)
+    }
   }
   const map=new T.CanvasTexture(canvas)
   if(flat)return map
@@ -333,7 +341,8 @@ export function automobile(scene,a,cube,light,views) {
     }
   })
   // Black enamel plate with a fine pressed surround.
-  const plate=numberPlate()
+  const isPeugeot=!!original.userData.northroadPeugeot
+  const plate=numberPlate(false,isPeugeot)
   for(const [z,y] of [[2.024,.456],[-1.988,.256]]){
     block(body,mat.rail,0,y,z,.361,.127,.012,.005)
     const mesh=piece(body,new T.PlaneGeometry(.356,.122),plate,0,y,z+.0068*Math.sign(z))
@@ -357,8 +366,16 @@ export function automobile(scene,a,cube,light,views) {
     light.axes.value.set(Math.cos(car.rotation.y),Math.sin(car.rotation.y))
     light.grade.value.set(Math.cos(car.rotation.x+nod),Math.sin(car.rotation.x+nod))
     finish.livery(state)
-    panel.visible=rack.visible=bags.visible=!state.open
-    deck.visible=!!state.open
+    if(isPeugeot){
+      // A fixed-roof hatchback has no removable Targa panel or roof rack.
+      panel.visible=true
+      rack.visible=false
+      bags.visible=false
+      deck.visible=false
+    }else{
+      panel.visible=rack.visible=bags.visible=!state.open
+      deck.visible=!!state.open
+    }
     dash.update(state)
     occupant.update(state)
     this.companions?.update(state)
