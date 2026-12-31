@@ -10,7 +10,7 @@ import './style.css'
 const shortcutList=[
   ['Steer','A D', '← →'],['Accelerate / brake','W S','↑ ↓'],['Scenic Cruise','R'],
   ['Shift down / up','Q','E'],['Select gear / neutral','1–5','0'],['Hold clutch','X'],
-  ['Change camera','C'],['Targa top','G'],['Pause drive','Space'],
+  ['Change camera','C'],['Roof control','G'],['Pause drive','Space'],
   ['Previous / next chapter','[ ]'],['Sound','M'],['Radio / next song','J','N'],
   ['Previous song','Shift N'],['Flash headlights','L'],['Horn','B'],
   ['Replay intro','I'],['Full screen','F'],['Show or hide controls','H'],['Performance','`']
@@ -23,7 +23,7 @@ const colours=swatches.map(({name,code,rgb,chip=rgb,wishes},i)=>`<button type="b
   <i style="--swatch:#${chip.toString(16)}">${icon('check')}</i><span>${name}<small>${code}</small></span></button>`).join('')
 const volume=(name,label)=>`<label>${label}<input type="range" id="${name}" min="0" max="100" step="1" aria-label="${label} volume"></label>`
 const options=['low','medium','high'].map(n=>`<button type="button" data-quality="${n}">${n}</button>`).join('')
-const profileLink='href="https://x.com/NekDenis" target="_blank" rel="noopener noreferrer"'
+const profileLink='href="https://github.com/niniclickatelier-png/NorthRoad" target="_blank" rel="noopener noreferrer"'
 const qualityCaption={
   low:'Lower resolution to save power',
   medium:'Balanced resolution and shadows',
@@ -51,7 +51,7 @@ const touchHelp=`
   </section>`
 const template=`
   <header>
-    <h1 class="signature">Endless Road</h1>
+    <h1 class="signature">NorthRoad</h1>
     <nav aria-label="Drive settings">
       <div id="now" hidden>
         ${button('music','Pause radio (J)','radio','<span></span>')}
@@ -70,14 +70,14 @@ const template=`
   </aside>
   <div id="touch-point" aria-hidden="true"><i></i></div>
   <aside id="follow" class="glass" aria-labelledby="follow-title" hidden>
-    <h2 id="follow-title">Love the game?</h2>
+    <h2 id="follow-title">NorthRoad updates</h2>
     ${button('dismiss-follow','Dismiss follow suggestion','close')}
-    <a ${profileLink} aria-label="Follow @NekDenis on X (opens in a new tab)">Follow @NekDenis on X ${icon('up')}</a>
+    <a ${profileLink} aria-label="Open NorthRoad source on GitHub">Open NorthRoad on GitHub ${icon('up')}</a>
   </aside>
   <div id="controls">
     <section aria-label="Location" id="place">
-      <div id="part"><b>01</b><i></i>05</div>
-      <h2>Tasman Valley</h2>
+      <div id="part"><b>01</b><i></i>13</div>
+      <h2>Karaj</h2>
     </section>
     <div id="middle" role="group" aria-label="Driving controls">
       ${button('playing','Pause drive (Space)','pause')}
@@ -107,11 +107,11 @@ const template=`
     <div id="setup">
       ${button('replay','Replay intro','play','<span>Replay intro</span>')}
       <button id="visitors" type="button" role="switch" aria-checked="true">Roadside encounters<span class="toggle"></span></button>
-      <button id="wishes" type="button" role="switch" aria-checked="false">Denis's Daughter's Wishes<span class="toggle"></span></button>
+      <button id="wishes" type="button" role="switch" aria-checked="false" hidden>Optional passenger wishes<span class="toggle"></span></button>
       <hr>
-      <p>1969 Porsche 912 Targa</p>
+      <p>Peugeot 207 · NorthRoad prototype</p>
       <div class="swatches">${colours}</div>
-      <button id="top" type="button" role="switch" aria-checked="false">Open roof<span class="toggle"></span></button>
+      <button id="top" type="button" role="switch" aria-checked="false" hidden>Roof control<span class="toggle"></span></button>
       <label>Vibration<input type="range" id="shake" min="0" max="100" step="1" aria-label="Chassis vibration"></label>
       <hr>
       <p>Sound</p>
@@ -127,12 +127,12 @@ const template=`
       <hr>
       ${button('keys','Driving controls',mobile?'help':'key','<span>Controls</span>'+icon('forward'))}
       <details id="about">
-        <summary>About Endless Road</summary>
-        <div>Endless Road is a fan-made, non-commercial tribute to nature and classic Porsches.</div>
-        <div>This project has no affiliation, sponsorship, or business relationship with Porsche AG.</div>
+        <summary>About NorthRoad</summary>
+        <div>NorthRoad is a driving prototype for the Karaj–Chalus corridor in northern Iran.</div>
+        <div>The current vehicle is a procedural Peugeot 207-inspired blockout, not a factory scan.</div>
       </details>
     </div>
-    <a id="subscribe" ${profileLink} title="Open @NekDenis on X in a new tab">Subscribe for updates ${icon('up')}</a>
+    <a id="subscribe" ${profileLink} title="Open NorthRoad source on GitHub">NorthRoad source ${icon('up')}</a>
     <div id="help" hidden>
       ${mobile?touchHelp:shortcutText+`
       <p>Five-speed manual</p>
