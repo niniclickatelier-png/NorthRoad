@@ -38,6 +38,7 @@ async function compactImage(path,bytes,limit=path.startsWith('terrain/')?768:512
   return [path,await image.webp({lossless:true,effort:2}).toBuffer()]
 }
 export default defineConfig(async({command,isPreview})=>{
+  const basePath=process.env.GITHUB_PAGES==='true'?'/NorthRoad/':'/'
   if(isPreview)return {
     plugins:[{
       // The static preview middleware normally omits headers on a 304.
@@ -100,6 +101,7 @@ export default defineConfig(async({command,isPreview})=>{
   const artwork=readdirSync('src/intro').filter(file=>/\.(jpg|bin)$/.test(file))
     .reduce((n,file)=>n+statSync('src/intro/'+file).size,0)
   return {
+    base:basePath,
     server:{headers},
     preview:{headers},
     define:{__LONGWAY_MEDIA__:JSON.stringify(media),__LONGWAY_TITLE_BYTES__:artwork},
@@ -126,7 +128,7 @@ export default defineConfig(async({command,isPreview})=>{
         })
       },
       transformIndexHtml(html){
-        return command==='build'?html.replaceAll('/cover.webp','/'+artworkPath):html
+        return command==='build'?html.replaceAll('/cover.webp',basePath+artworkPath):html
       }
     }],
     build:{
