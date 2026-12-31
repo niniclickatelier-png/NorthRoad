@@ -275,9 +275,8 @@ export function lighting(scene,a,renderer,quality){
     const weather=weatherAt(station)
     const elevation=mix(daylight.elevation,.063,g)+jitter[1]
     l.dir.value.set(Math.cos(angle+jitter[0])*Math.cos(elevation),Math.sin(elevation),Math.sin(angle+jitter[0])*Math.cos(elevation)).normalize()
-    const night=1-weather.day
     if(!preflight&&!jitter[0]&&!jitter[1])cloud.update(r,time,l.dir.value,l.work)
-    l.sunColor.value.set(1.59+.19*g,1.33-.71*g,1.1-.84*g)
+    l.sunColor.value.set((1.59+.19*g)*(.48+.52*weather.day),(1.33-.71*g)*(.56+.44*weather.day),(1.1-.84*g)*(.78+.22*weather.day))
     l.spray.value=r.cataract?smooth(35,5,Math.abs(r.d-r.cataract.s-9)):0
     const fixture=bay(r,l.origin.value)
     const {light,paint}=lining(r.d)

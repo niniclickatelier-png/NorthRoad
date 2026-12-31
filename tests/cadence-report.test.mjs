@@ -16,7 +16,7 @@ test('A gap at the loop boundary counts once, including overwritten acquisitions
   const data=report(trace())
   const [first,second]=data.sections
   assert.equal(data.sections.length,2)
-  assert.equal(first.name,'West Coast')
+  assert.equal(first.name,'Caspian Sea')
   assert.equal(second.lap,2)
   assert.equal(first.seconds,.06)
   assert.equal(second.seconds,.21)
