@@ -36,6 +36,23 @@ async function main(){
       // Keep the existing diagnostics handle for saved capture scripts.
       window.endlessRoad=window.longway=await game(canvas,params,loading,backend)
     }catch(error){
+      // Some mobile browsers expose navigator.gpu but cannot provide an
+      // adapter. Fall back once before asking the player to troubleshoot.
+      // WebGL gets a fresh document and canvas; never reuse a WebGPU canvas.
+      const adapterUnavailable=!context&&!params.has('renderer')&&
+        error instanceof GraphicsError&&
+        /WebGPU couldn’t (?:access a graphics adapter|create a graphics device)/.test(error.message)
+      if(adapterUnavailable){
+        loading.stop()
+        loading.sound.toggle(false)
+        const url=new URL(location.href)
+        url.searchParams.set('renderer','webgl2')
+        url.searchParams.set('quality','low')
+        url.searchParams.delete('gpuRetry')
+        url.searchParams.delete('gpuCut')
+        location.replace(url)
+        return
+      }
       if(context&&(graphicsFailure(error)||context.isContextLost())){
         loading.stop()
         loading.sound.toggle(false)
