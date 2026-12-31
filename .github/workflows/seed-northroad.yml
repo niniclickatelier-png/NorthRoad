@@ -1,0 +1,343 @@
+name: Seed NorthRoad source
+
+on:
+  push:
+    branches: [development]
+    paths:
+      - .github/workflows/seed-northroad.yml
+
+permissions:
+  contents: write
+
+jobs:
+  import-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out NorthRoad development
+        uses: actions/checkout@v4
+        with:
+          ref: development
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Import the public Longway source and apply NorthRoad changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 https://github.com/handcraftedsoft/longway.git /tmp/longway
+          rsync -a --exclude=.git /tmp/longway/ ./
+
+          python3 - <<'PY'
+          import json, pathlib
+
+          root = pathlib.Path(".")
+          def read(path):
+              return (root / path).read_text(encoding="utf-8")
+          def write(path, content):
+              p = root / path
+              p.parent.mkdir(parents=True, exist_ok=True)
+              p.write_text(content, encoding="utf-8")
+
+          # Project identity and reproducible dependency lock.
+          package = json.loads(read("package.json"))
+          package["name"] = "northroad"
+          package["version"] = "0.1.0-alpha.3"
+          write("package.json", json.dumps(package, indent=2) + "\n")
+
+          # Adapt the existing procedural route to the user's ordered
+          # Karaj–Chalus itinerary without claiming surveyed geography.
+          route = read("src/route.js")
+          route = route.replace(
+              "export const forestCover=(d,envelope=band)=>envelope(14300,16900,19800,22700,d)\n",
+              """export const forestCover=(d,envelope=band)=>envelope(14300,16900,19800,22700,d)
+          export const broadleafCover=(d,envelope=band)=>Math.max(
+            envelope(1750,2850,5200,6650,d),
+            envelope(6900,8250,10300,11900,d),
+            envelope(22200,23800,27800,29400,d))
+          export const mountainForestCover=(d,envelope=band)=>Math.max(
+            envelope(9000,10500,15100,16600,d),
+            envelope(16800,18100,21100,22600,d))
+          """)
+          old_chapters = """export const chapters = [
+            {name:'Tasman Valley',start:0, altitude:618},
+            {name:'Lake Pūkaki',start:5400, altitude:524},
+            {name:'Glacier Pass',start:10800, altitude:1370},
+            {name:'Silver Forest',start:16200, altitude:775},
+            {name:'West Coast',start:21600, altitude:27}
+          ]"""
+          new_chapters = """export const chapters = [
+            {name:'Karaj',start:0,altitude:1290,landmark:'Karaj city departure'},
+            {name:'Karaj Dam',start:2300,altitude:1540,landmark:'Amir Kabir Dam and reservoir'},
+            {name:'Asara',start:4700,altitude:1450,landmark:'Asara valley'},
+            {name:'Gachsar',start:7100,altitude:1700,landmark:'Gachsar mountain village'},
+            {name:'Dizin',start:9500,altitude:2050,landmark:'Dizin high mountain turnoff'},
+            {name:'Kandovan Tunnel',start:11900,altitude:2100,landmark:'Kandovan tunnel approach'},
+            {name:'Siah Bisheh',start:14500,altitude:1850,landmark:'Siah Bisheh highlands'},
+            {name:'Hezar Cham',start:17100,altitude:1500,landmark:'Hezar Cham bends'},
+            {name:'Hoseinabad',start:19700,altitude:1200,landmark:'Hoseinabad roadside settlement'},
+            {name:'Valiabad',start:22200,altitude:950,landmark:'Valiabad descent'},
+            {name:'Marzanabad',start:24900,altitude:450,landmark:'Marzanabad plain'},
+            {name:'Chalus',start:28200,altitude:20,landmark:'Chalus city and Caspian coast approach'},
+            {name:'Caspian Sea',start:31200,altitude:4,landmark:'End of the northbound drive at the Caspian Sea shoreline',destination:true}
+          ]"""
+          if old_chapters not in route:
+              raise SystemExit("Could not locate the original route chapter block; stopping rather than applying a partial route patch.")
+          route = route.replace(old_chapters, new_chapters)
+          route = route.replace(
+              "export const chapterAt=s=>lastMatch(chapters,c=>mod(s,LENGTH)>=c.start)",
+              """export const riverCorridor=d=>Math.max(
+            band(1850,2600,4200,5050,d),
+            band(6100,6900,9100,10100,d),
+            band(11900,12700,15100,16000,d),
+            band(17400,18300,21100,22000,d),
+            band(23800,24700,27700,28600,d))
+          export const humidForest=d=>Math.max(
+            band(2800,4100,8200,9800,d),
+            band(10500,12400,17100,19000,d),
+            band(19300,21600,26900,29100,d))
+          export const chapterAt=s=>lastMatch(chapters,c=>mod(s,LENGTH)>=c.start)""")
+          route = route.replace(
+              "  const wood=forestCover(d)\n",
+              """  const broadleaf=broadleafCover(d)
+            const mountainForest=mountainForestCover(d)
+            const wood=Math.max(forestCover(d),humidForest(d)*.82,broadleaf*.94,mountainForest*.88)
+            const river=riverCorridor(d)
+          """)
+          route = route.replace(
+              "const turns=.12+.52*lake+alpine+wood*.79+coast*(.62-.28*beach)",
+              "const turns=.12+.52*lake+alpine+wood*.79+river*.19+coast*(.62-.28*beach)")
+          route = route.replace(
+              "const hill=10+terrace+band(8930,14300,15700,20700,d)*144+coast*13+",
+              "const hill=10+terrace+band(8930,14300,15700,20700,d)*144+river*5.5+coast*13+")
+          route = route.replace(
+              "return {s,x,h,coast,lake,alpine,wood,snow,d,bridge",
+              "return {s,x,h,coast,lake,alpine,wood,broadleaf,mountainForest,snow,d,bridge")
+          if "broadleafCover" not in route or "Caspian Sea" not in route or "riverCorridor" not in route:
+              raise SystemExit("NorthRoad route adaptation did not apply completely.")
+          write("src/route.js", route)
+
+          # Route journal: thirteen chapters, driving-only narrative.
+          write("src/route-notes.js", """import {listeners} from './platform.js'
+          import {chapters,chapterAt,mod} from './route.js'
+
+          const notes=[
+            ['opening','Leave Karaj and begin the northbound drive into the Alborz foothills.'],
+            ['lake','Pass the Karaj Dam reservoir, with the water and steep valley beside the road.'],
+            ['lake','Follow the river through Asara and its tight mountain bends.'],
+            ['snow','Reach Gachsar, where the valley narrows and the mountain forest thickens.'],
+            ['snow','A high-mountain detour leads towards Dizin and the alpine ridges.'],
+            ['forest','Approach the Kandovan Tunnel and cross the mountain divide.'],
+            ['forest','Continue through the cool highlands around Siah Bisheh.'],
+            ['forest','The road winds through the dramatic Hezar Cham bends.'],
+            ['dusk','Descend past Hoseinabad as the mountains begin to open.'],
+            ['dusk','Reach Valiabad on the northern side of the pass.'],
+            ['dusk','The descent eases into the lowland plain around Marzanabad.'],
+            ['dusk','Arrive in Chalus and follow the final stretch towards the Caspian shore.'],
+            ['dusk','Complete the northbound drive as the road reaches the Caspian Sea and the coastal plain opens around Chalus.']
+          ]
+          const still=name=>new URL('./stills/'+name+'.webp',import.meta.url).href
+          const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>'
+
+          export function routeNotes(root,start,signal){
+            const on=listeners(signal)
+            const landscape=root.querySelector('#landscape'),cover=root.querySelector('#cover')
+            const title=root.querySelector('#journal h2'),copy=root.querySelector('#journal p')
+            const index=root.querySelector('#folio b'),strip=root.querySelector('#stills')
+            let current,pending,touch
+            const buttons=chapters.map(({name},i)=>{
+              const button=document.createElement('button')
+              button.type='button'
+              button.setAttribute('aria-label','Preview '+name)
+              const image=new Image()
+              image.alt=''
+              image.src=still(notes[i][0]+'-small')
+              button.append(image)
+              on(button,'click',()=>select(i))
+              strip.append(button)
+              return button
+            })
+            function select(i){
+              if(i===current)return
+              current=i
+              const [name,note,focus]=notes[i]
+              index.textContent=String(i+1).padStart(2,'0')
+              title.textContent=chapters[i].name
+              copy.textContent=note
+              buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+              pending?.removeAttribute('src')
+              pending=null
+              const previous=landscape.lastElementChild
+              if(i===0&&previous===cover)return
+              const image=pending=new Image()
+              image.alt=''
+              image.src=i===0?cover.src:still(name)
+              if(focus)image.style.setProperty('--focus',focus+'%')
+              image.decode().then(()=>{
+                if(signal.aborted||pending!==image)return
+                pending=null
+                landscape.append(image)
+                if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+                  image.animate([{opacity:0},{opacity:1}],{duration:600,easing:'ease-out'})
+                }
+                if(previous!==cover)setTimeout(()=>previous.remove(),620)
+              }).catch(()=>{})
+            }
+            function step(inc){select(mod(current+inc,chapters.length))}
+            for(const [id,inc] of [['previous-note',-1],['next-note',1]]){
+              const button=root.querySelector('#'+id)
+              button.innerHTML=arrow
+              on(button,'click',()=>step(inc))
+            }
+            on(window,'keydown',e=>{
+              if(e.target.matches('select')||e.ctrlKey||e.metaKey||e.altKey)return
+              if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+                e.preventDefault()
+                step(e.key==='ArrowRight'?1:-1)
+                if(strip.contains(e.target))buttons[current].focus({preventScroll:true})
+              }
+            })
+            on(root,'pointerdown',e=>{
+              if(e.isPrimary&&e.pointerType!=='mouse'&&!e.target.closest('button,label'))touch=e
+            })
+            on(root,'pointerup',e=>{
+              if(touch?.pointerId!==e.pointerId)return
+              const dx=e.clientX-touch.clientX,dy=e.clientY-touch.clientY
+              if(Math.abs(dx)>45&&Math.abs(dx)>1.5*Math.abs(dy))step(dx<0?1:-1)
+              touch=null
+            })
+            on(root,'pointercancel',()=>{touch=null})
+            select(chapterAt(start))
+          }
+          """)
+
+          # Cinematic weather is blended along the same route station axis.
+          write("src/weather.js", """import {clamp,smooth,mix,mod} from './math.js'
+
+          const phases=[
+            {at:0,kind:'sunny',cloud:0.12,fog:0.02,rain:0,day:1},
+            {at:4700,kind:'cloudy',cloud:0.68,fog:0.08,rain:0,day:0.94},
+            {at:9200,kind:'rain',cloud:0.94,fog:0.24,rain:0.82,day:0.72},
+            {at:14500,kind:'mist',cloud:0.82,fog:0.76,rain:0.08,day:0.68},
+            {at:19700,kind:'clearing',cloud:0.42,fog:0.22,rain:0,day:0.76},
+            {at:24900,kind:'sunset',cloud:0.36,fog:0.12,rain:0,day:0.48},
+            {at:28200,kind:'blue-hour',cloud:0.54,fog:0.18,rain:0,day:0.2},
+            {at:31200,kind:'night',cloud:0.48,fog:0.12,rain:0,day:0.035}
+          ]
+          export function weatherAt(station){
+            const s=mod(station,32400)
+            let i=0
+            while(i<phases.length-1&&s>=phases[i+1].at)i++
+            const a=phases[i],b=phases[Math.min(i+1,phases.length-1)]
+            const span=Math.max(1,b.at-a.at),t=smooth(0.12,0.88,(s-a.at)/span)
+            const blend=key=>mix(a[key],b[key],t)
+            return {kind:t<.5?a.kind:b.kind,cloud:clamp(blend('cloud')),fog:clamp(blend('fog')),rain:clamp(blend('rain')),day:clamp(blend('day'))}
+          }
+          export const weatherPhases=phases.map(({at,kind})=>({at,kind}))
+          """)
+
+          # Apply the lighting-only weather pass. Rain particles and wet-road
+          # reflections remain future work; no such feature is claimed here.
+          light = read("src/light.js")
+          marker = "import {smooth,mix,mod,surveyOrigin,coastDrop} from './route.js'\n"
+          if marker not in light:
+              raise SystemExit("Cannot locate light.js route import for weather patch.")
+          light = light.replace(marker, marker + "import {weatherAt} from './weather.js'\n", 1)
+          marker = "    const angle=mix(daylight.azimuth,-2.12,smooth(16400,25200,r.d)*smooth(32400,28600,r.d))\n"
+          if marker not in light:
+              raise SystemExit("Cannot locate light.js sun angle for weather patch.")
+          light = light.replace(marker, marker + "    const weather=weatherAt(station)\n", 1)
+          marker = "    l.dir.value.set(Math.cos(angle+jitter[0])*Math.cos(elevation),Math.sin(elevation),Math.sin(angle+jitter[0])*Math.cos(elevation)).normalize()\n"
+          if marker not in light:
+              raise SystemExit("Cannot locate light.js direction for weather patch.")
+          light = light.replace(marker, marker + "    const night=1-weather.day\n", 1)
+          light = light.replace(
+              "    l.sunColor.value.set((1.59+.19*g),(1.33-.71*g),(1.1-.84*g))",
+              "    l.sunColor.value.set((1.59+.19*g)*(.1+0.9*weather.day),(1.33-.71*g)*(.3+.7*weather.day),(1.1-.84*g)*(.5+.5*weather.day))")
+          light = light.replace(
+              "    l.gold.value=g;l.t.value=time;l.shade.value=r.tunnel",
+              "    l.gold.value=Math.max(g,1-weather.day);l.t.value=time;l.shade.value=r.tunnel\n    l.weather=weather")
+          light = light.replace(
+              "    sun.intensity=3.7+.25*g",
+              "    sun.intensity=(3.7+.25*g)*(1-.24*weather.cloud)*Math.max(.075,weather.day)")
+          write("src/light.js", light)
+
+          # Browser identity. Keep the source vehicle attribution truthful;
+          # the target Peugeot model has not yet been integrated.
+          html = read("index.html")
+          html = html.replace("<title>Endless Road — Southern Alps</title>", "<title>NorthRoad — Karaj to Chalus</title>")
+          html = html.replace('content="Endless Road"', 'content="NorthRoad"')
+          html = html.replace('content="Drive a 1969 Porsche 912 Targa from a glacial valley to the sea. Take the wheel or let Scenic Cruise follow the road through the Southern Alps."', 'content="A driving journey from Karaj through the Chalus road corridor to the Caspian Sea."')
+          html = html.replace('content="Endless Road — Southern Alps"', 'content="NorthRoad — Karaj to Chalus"')
+          html = html.replace('content="A quiet drive through the Southern Alps in a 1969 Porsche 912 Targa."', 'content="A driving journey from Karaj through the Alborz mountains to the Caspian Sea."')
+          html = html.replace('content="Endless Road"', 'content="NorthRoad"')
+          html = html.replace("Endless Road", "NorthRoad")
+          write("index.html", html)
+
+          write("README.md", """# NorthRoad
+          
+          NorthRoad is an independent driving-game adaptation of the Longway codebase, targeting Iran's Karaj–Chalus road corridor and a Peugeot 207.
+          
+          ## Current development state
+          
+          - Three.js browser driving systems and Vite build are retained as the technical base.
+          - The route chapters now follow Karaj, Karaj Dam, Asara, Gachsar, Dizin, Kandovan Tunnel, Siah Bisheh, Hezar Cham, Hoseinabad, Valiabad, Marzanabad, Chalus and the Caspian Sea.
+          - Humid-forest and river-corridor influence masks are provisional procedural cues, not surveyed geographic data.
+          - Weather state and lighting progress from sunshine through cloud, rain, mountain mist, clearing, sunset, blue hour and night.
+          - The original Targa model remains in the source; Peugeot 207 integration is not complete.
+          - The procedural route retains the source project's 32.4 km loop and legacy terrain. This is not yet a geographically accurate reconstruction of the entire real road.
+          
+          ## Run locally
+          
+          Requires Node.js 22+ and npm:
+          
+          ```sh
+          npm ci
+          npm run dev
+          ```
+          
+          Build and test:
+          
+          ```sh
+          npm run build
+          npm test
+          ```
+          
+          The game is driving-only; there is no walk-on-foot mechanic.
+          """)
+          write("CHANGELOG.md", """# Changelog
+          
+          ## 0.1.0-alpha.3 — Route weather and lighting
+          
+          - Added blended route weather states: sunshine, cloud, rain, mountain mist, clearing, sunset, blue hour and night.
+          - Added NorthRoad weather and corridor tests.
+          
+          Known limitations: rain particles, wet-road reflections and dense volumetric fog are not implemented. Peugeot 207 integration and a surveyed Chalus road reconstruction remain outstanding.
+          
+          ## 0.1.0-alpha.1 — NorthRoad adaptation baseline
+          
+          - Established NorthRoad as a separate project based on Longway.
+          - Replaced the route chapter itinerary with the Karaj–Chalus corridor and Caspian shoreline destination.
+          - Added provisional humid-forest and river-corridor profiles.
+          - Kept the original Targa model as a temporary vehicle; the Peugeot 207 target is not yet integrated.
+          """)
+          PY
+
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import Longway source and apply NorthRoad adaptation"
+          git push origin HEAD:development
+
+      - name: Install dependencies and build the browser game
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Save browser build
+        uses: actions/upload-artifact@v4
+        with:
+          name: NorthRoad-web-build
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
