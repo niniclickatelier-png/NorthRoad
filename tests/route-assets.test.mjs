@@ -19,28 +19,24 @@ test('Both packed surveys round trip every post, including signed wraps and inde
   assert.throws(()=>unpackPosts(new Uint8Array(8),3),/Incomplete/)
 })
 
-test('The opening has no glacier or forest dependencies and every visible tile is covered on either lap',()=>{
+test('NorthRoad loads woodland across the corridor and never requests the Alps glacier region',()=>{
   for(const offset of [-LENGTH,0,11*LENGTH]){
-    assert.deepEqual(regionsAt(offset),[])
-    assert.deepEqual(regionsAt(offset+6340),['cirque'])
-    assert.ok(regionsAt(offset+17150).includes('pass'))
-    assert.ok(!regionsAt(offset+28100).includes('cirque'))
+    assert.deepEqual(regionsAt(offset),['forest'])
+    assert.deepEqual(regionsAt(offset+6340),['forest'])
+    assert.deepEqual(regionsAt(offset+17150),['forest'])
+    assert.deepEqual(regionsAt(offset+28100),['forest'])
     for(let d=0;d<LENGTH;d+=17){
       const s=d+offset
-      const needed=regionsAt(s)
-      for(const at of [s,s+TILE-1]){
-        if(cirqueVisible(at))assert.ok(needed.includes('cirque'))
-      }
-      const end=(Math.floor(d/TILE)+12)*TILE
-      if(end>10390)assert.ok(needed.includes('pass'))
-      for(const key of needed)assert.ok(regionsAt(s,2000).includes(key))
+      assert.deepEqual(regionsAt(s),['forest'])
+      assert.deepEqual(regionsAt(s,2000),['forest'])
+      assert.equal(cirqueVisible(s),false)
     }
   }
   assert.equal(cirqueVisible(3950),false)
-  assert.ok(cirqueVisible(3951))
+  assert.equal(cirqueVisible(3951),false)
   assert.equal(cirqueVisible(27100),false)
-  assert.ok(regionsAt(2000,2000).includes('cirque'))
-  assert.ok(regionsAt(7000,2000).includes('pass'))
+  assert.ok(Object.hasOwn(regional,'forest'))
+  assert.deepEqual(regional.forest,['sprays'])
 })
 
 test('Tunnel covers stream before the first visible tile without rebuilding at lap seams',()=>{
