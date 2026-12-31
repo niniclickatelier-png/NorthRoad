@@ -12,10 +12,10 @@ import {GraphicsError,graphicsDetail,guardOpening,highTrial,lowRetryURL,previous
 const stages={
   webgl:[1,'Initializing WebGL 2'],
   webgpu:[1,'Initializing WebGPU'],
-  landscape:[51,'Raising the mountains'],
-  lighting:[57,'Setting the valley light'],
+  landscape:[51,'Preparing the Alborz corridor'],
+  lighting:[57,'Setting northern daylight'],
   road:[62,'Building the road'],
-  car:[65,'Assembling the 912 Targa'],
+  car:[65,'Assembling the Peugeot 207 prototype'],
   plants:[66,'Planting the roadside'],
   camera:[67,'Setting up the camera'],
   first:[99,'Preparing the first frame'],
@@ -82,8 +82,6 @@ export function loader(params,context){
   if(opening||resume){
     intro=screening({prefs,sound,params,quality,select,resume,commit:presented?.commit,traffic:bytes=>{artwork=bytes}})
   }else{
-    const cover=get('#cover')
-    cover.src=cover.dataset.src
     routeNotes(root,start,signal)
     releaseRadio=loadingRadio(root,sound,!prefs.muted&&!params.has('paused'),signal)
   }
@@ -137,8 +135,8 @@ export function loader(params,context){
     if(loaded<total){
       const verb=loaded>cached?'Downloading':'Loading'
       const saved=cached?'  ·  '+mb(cached)+' MB cached':''
-      show(downloadProgress(data),verb+' terrain & 912 Targa',mb(loaded)+' / '+mb(total)+' MB'+saved)
-    }else show(downloadProgress(data),'Decoding textures & models',decoded+' / '+count+' files')
+      show(downloadProgress(data),verb+' terrain & Peugeot 207',mb(loaded)+' / '+mb(total)+' MB'+saved)
+    }else show(downloadProgress(data),'Decoding terrain & vehicle',decoded+' / '+count+' files')
   }
   // Yield between expensive synchronous batches, not on every byte, tile
   // or shader. Leave a paint opportunity before the next batch starts.
