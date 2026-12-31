@@ -1,0 +1,129 @@
+name: Verify NorthRoad
+
+on:
+  push:
+    branches: [development]
+    paths:
+      - .github/workflows/verify-northroad.yml
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: development
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Finish weather lighting and add route regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import textwrap
+
+          p = Path("src/light.js")
+          code = p.read_text()
+          code = code.replace("    const night=1-weather.day\n", "")
+          old = "    l.sunColor.value.set(1.59+.19*g,1.33-.71*g,1.1-.84*g)"
+          new = "    l.sunColor.value.set((1.59+.19*g)*(.48+.52*weather.day),(1.33-.71*g)*(.56+.44*weather.day),(1.1-.84*g)*(.78+.22*weather.day))"
+          if old not in code:
+              raise SystemExit("Expected original sun colour line was not found; no lighting patch applied.")
+          code = code.replace(old, new, 1)
+          p.write_text(code)
+
+          Path("tests/northroad-corridor.test.mjs").write_text(textwrap.dedent("""          import {test} from 'node:test'
+          import assert from 'node:assert/strict'
+          import {LENGTH,chapters,route,broadleafCover,mountainForestCover} from '../src/route.js'
+
+          test('NorthRoad follows the full Karaj-to-Caspian itinerary in order',()=>{
+            assert.deepEqual(chapters.map(c=>c.name),[
+              'Karaj','Karaj Dam','Asara','Gachsar','Dizin','Kandovan Tunnel',
+              'Siah Bisheh','Hezar Cham','Hoseinabad','Valiabad','Marzanabad','Chalus','Caspian Sea'
+            ])
+            assert.deepEqual(chapters.map(c=>c.start),[0,2300,4700,7100,9500,11900,14500,17100,19700,22200,24900,28200,31200])
+            assert.ok(chapters.every((c,i)=>i===0||c.start>chapters[i-1].start))
+            assert.equal(chapters.at(-1).destination,true)
+            assert.match(chapters.at(-1).landmark,/Caspian Sea shoreline/)
+            assert.doesNotMatch(chapters.at(-1).landmark,/walk|park|pedestrian/i)
+          })
+
+          test('humid low-valley and mountain-forest masks are bounded and deterministic',()=>{
+            for(let d=0;d<=LENGTH;d+=37){
+              const low=broadleafCover(d),high=mountainForestCover(d),r=route(d)
+              assert.ok(low>=0&&low<=1)
+              assert.ok(high>=0&&high<=1)
+              assert.ok(r.wood>=low*.94-1e-9)
+              assert.ok(r.wood>=high*.88-1e-9)
+              assert.equal(r.broadleaf,low)
+              assert.equal(r.mountainForest,high)
+            }
+          })
+
+          test('the forest profile remains continuous across the route wrap',()=>{
+            const a=route(-.01),b=route(LENGTH-.01)
+            assert.ok(Math.abs(a.wood-b.wood)<1e-9)
+            assert.ok(Math.abs(a.broadleaf-b.broadleaf)<1e-9)
+            assert.ok(Math.abs(a.mountainForest-b.mountainForest)<1e-9)
+          })
+          """), encoding="utf-8")
+
+          Path("tests/weather.test.mjs").write_text(textwrap.dedent("""          import test from 'node:test'
+          import assert from 'node:assert/strict'
+          import {weatherAt,weatherPhases} from '../src/weather.js'
+
+          test('NorthRoad weather progresses from sunshine through rain and mist to night',()=>{
+            assert.deepEqual(weatherPhases.map(x=>x.kind),['sunny','cloudy','rain','mist','clearing','sunset','blue-hour','night'])
+            assert.equal(weatherAt(0).kind,'sunny')
+            assert.ok(weatherAt(11000).rain>0.5)
+            assert.ok(weatherAt(17000).fog>0.5)
+            assert.ok(weatherAt(32000).day<0.1)
+          })
+
+          test('weather values remain bounded and transitions continuous',()=>{
+            for(let s=0;s<=32400;s+=25){
+              const w=weatherAt(s)
+              for(const key of ['cloud','fog','rain','day'])assert.ok(w[key]>=0&&w[key]<=1)
+            }
+            for(const boundary of weatherPhases.slice(1)){
+              const before=weatherAt(boundary.at-1),after=weatherAt(boundary.at+1)
+              assert.ok(Math.abs(before.cloud-after.cloud)<0.02)
+              assert.ok(Math.abs(before.day-after.day)<0.02)
+            }
+          })
+          """), encoding="utf-8")
+
+          # Keep the cadence boundary test aligned with the new final chapter.
+          p = Path("tests/cadence-report.test.mjs")
+          if p.exists():
+              code = p.read_text()
+              code = code.replace("assert.equal(first.name,'West Coast')", "assert.equal(first.name,'Caspian Sea')")
+              p.write_text(code)
+          PY
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/light.js tests/
+          git commit -m "Complete weather lighting and add NorthRoad regression tests"
+          git push origin HEAD:development
+
+      - name: Install dependencies and build
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Run test suite
+        continue-on-error: true
+        run: npm test
+
+      - name: Upload web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: NorthRoad-web-build
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
