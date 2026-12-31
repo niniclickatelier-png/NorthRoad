@@ -39,7 +39,6 @@ async function compactImage(path,bytes,limit=path.startsWith('terrain/')?768:512
 }
 export default defineConfig(async({command,isPreview})=>{
   const basePath=process.env.GITHUB_PAGES==='true'?'/NorthRoad/':'/'
-  const basePath=process.env.GITHUB_PAGES==='true'?'/NorthRoad/':'/'
   if(isPreview)return {
     plugins:[{
       // The static preview middleware normally omits headers on a 304.
