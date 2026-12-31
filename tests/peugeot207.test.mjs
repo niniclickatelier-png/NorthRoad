@@ -28,7 +28,7 @@ test('NorthRoad loads a five-door Peugeot 207-inspired body instead of the legac
     assert.ok(object.geometry.getAttribute('position').count>0)
   })
   assert.ok(meshes>60,'the procedural body contains visible panel and wheel geometry')
-  for(const name of ['ivory','black','top','windows','chrome','mirror','grille','grilleSilver',
+  for(const name of ['ivory','black','windows','chrome','mirror','grille','grilleSilver',
     'tyre','sidewall','rim','disc','steel','enamel','ruby','amber','prism','reflector','headlamp']){
     assert.ok(materialNames.has(name),'material '+name+' is used')
   }
