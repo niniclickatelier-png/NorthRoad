@@ -14,8 +14,8 @@ test('every HUD click handler has a corresponding rendered element',()=>{
   const keys=[...block.matchAll(/^\s*([A-Za-z][\w-]*):\s*\(/gm)].map(match=>match[1])
   assert.ok(keys.length>0)
   for(const key of keys){
-    const generatedButton=new RegExp("button\\('"+key+"'[,)]").test(hud)
-    const literalId=new RegExp('id=["\\\\\\']'+key+'["\\\\\\']').test(hud)
+    const generatedButton=hud.includes("button('"+key+"'")
+    const literalId=hud.includes('id="'+key+'"')||hud.includes("id='"+key+"'")
     assert.ok(generatedButton||literalId,'HUD element '+key+' must exist')
   }
 })
