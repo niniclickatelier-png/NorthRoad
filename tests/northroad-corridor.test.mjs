@@ -1,6 +1,6 @@
           import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {LENGTH,chapters,route,broadleafCover,mountainForestCover} from '../src/route.js'
+import {LENGTH,chapters,route,broadleafCover,mountainForestCover,snowCover} from '../src/route.js'
 
 test('NorthRoad follows the full Karaj-to-Caspian itinerary in order',()=>{
   assert.deepEqual(chapters.map(c=>c.name),[
@@ -23,6 +23,15 @@ test('humid low-valley and mountain-forest masks are bounded and deterministic',
     assert.ok(r.wood>=high*.88-1e-9)
     assert.equal(r.broadleaf,low)
     assert.equal(r.mountainForest,high)
+  }
+})
+
+test('NorthRoad no longer carries the source alpine snow or glacier chapter mask',()=>{
+  for(let d=0;d<=LENGTH;d+=37){
+    assert.equal(snowCover(d),0)
+    const r=route(d)
+    assert.equal(r.snow,0)
+    assert.equal(r.alpine,0)
   }
 })
 
