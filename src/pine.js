@@ -53,9 +53,9 @@ export function pineModel(type) {
   // Share the exact trunk and bough tips across both distances. At
   // small screen sizes the internal sections and bare twigs disappear.
   // The lower limbs die back in the interior of the forest.
-  const start=pine?.531:old?.393:type===0?.133:.236
-  const whorls=pine?13:old?16:19
-  const width=pine?.137:old?.165:type===0?.139:.161
+  const start=pine?.19:old?.16:type===0?.15:.17
+  const whorls=pine?16:old?18:19
+  const width=pine?.206:old?.228:type===0?.214:.22
   const turn=r()*TAU
   const broken=pine?10:old?8:4
   // Snags and the bare joints below the live crown. A short remnant may
@@ -107,8 +107,11 @@ export function pineModel(type) {
         }
         continue
       }
-      const reach=radial*(.616+.612*r())*(1.+.161*Math.sin(tr+type*3.13))
-      const extent=width*reach*Math.pow(Math.max(.01,1-s),pine?.363:old?.496:.697)+.011
+      const reach=radial*(.72+.57*r())*(1.+.161*Math.sin(tr+type*3.13))
+      // Give the Alborz stands a rounded deciduous crown rather than a
+      // narrow triangular alpine-conifer silhouette.
+      const crown=Math.pow(Math.max(.015,1.-Math.pow((s-.55)/.56,2)),.62)
+      const extent=width*reach*crown+.011
       const lift=pine?-.309+.445*r()+.266*s:-.432+.446*s+.477*r()
       const sag=(.058+r()*.171)*extent
       const length=extent*(.87+r()*.32)
