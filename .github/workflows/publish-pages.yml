@@ -56,7 +56,8 @@ jobs:
             tests/northroad-corridor.test.mjs \
             tests/route-assets.test.mjs \
             tests/weather.test.mjs \
-            tests/peugeot207.test.mjs
+            tests/peugeot207.test.mjs \
+            tests/hud-controls.test.mjs
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
