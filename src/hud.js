@@ -437,7 +437,6 @@ export function hud(app,claimFollow){
     sound:()=>app.action('KeyM'),top:()=>app.action('KeyG'),radio:()=>app.action('KeyJ'),
     music:()=>app.action('KeyJ'),next:()=>app.action('KeyN'),skip:()=>app.action('KeyN'),
     visitors:()=>app.action('encounters'),wishes:()=>app.action('wishes'),
-    replay:()=>{close();app.action('KeyI')},
     close,keys:()=>open(panel,true),back:()=>{close();open(panel)},
     lens:()=>open(views),settings:()=>open(panel),
     guide:()=>active===panel&&!e.help.hidden?close():open(panel,true)
