@@ -145,6 +145,9 @@ fn granite(p:vec3f,eye:vec3f,sun:vec3f,radiance:vec3f,gold:f32,chart:f32,nrm:vec
     let bedIce=max(capIce*smoothstep(.249,.627,base.y+.241*hollow),exposed*snow);
     snow=mix(snow,bedIce,white);
   }
+  // NorthRoad is a temperate, forested Alborz corridor, not a glacier
+  // circuit. Keep the surveyed rock relief but suppress the source firn.
+  snow=0.;
   // The two survey scales resolve loose blocks in the fans and the
   // compact crowns of subalpine scrub. Use both as local occlusion.
   let stone=bank.r-.5+.421*(shoal.r-.5);
@@ -274,7 +277,7 @@ fn granite(p:vec3f,eye:vec3f,sun:vec3f,radiance:vec3f,gold:f32,chart:f32,nrm:vec
   let alcove=smoothstep(.077,.259,-crinkle);
   var serac=0.;
   var deepIce=vec3f(0.);
-  if(snow>0.||western*tongue>0.){
+  if(snow>0.){
     // Crevasses open across the fall line. Their walls recede into blue
     // ice. Higher, less broken snow carries a broader highlight.
     let col=dot(breakup,vec3f(.463,.496,.23))+.723*fissure+.13*mask.r;
@@ -347,8 +350,7 @@ fn granite(p:vec3f,eye:vec3f,sun:vec3f,radiance:vec3f,gold:f32,chart:f32,nrm:vec
     let stoneFace=vec3f(.028,.029,.033)*schistLight*outcrop;
     developed=mix(developed,stoneFace,spurRock*(.961-.426*plan));
   }
-  let frost=max(max(western*smoothstep(.508,.917,tongue)*(1.-toe),white*capIce*snow),
-    central*basinIce*snow);
+  let frost=0.;
   // Persistent ice can rise tens of metres above the photographed bed.
   // Wind flattens the firn above the snout. The face below it fractures
   // into blue columns and the cap bridges the smaller transverse cracks.
@@ -443,6 +445,10 @@ fn granite(p:vec3f,eye:vec3f,sun:vec3f,radiance:vec3f,gold:f32,chart:f32,nrm:vec
     let fill=vec3f(.00152,.00198,.00465)*(.626+.393*nrm.b);
     developed=mix(developed,developed*(.634+.201*skyView)+rock+fill,chill);
   }
+  let northForest=smoothstep(4100.,7300.,station)*(1.-smoothstep(27800.,30900.,station));
+  let lowland=1.-smoothstep(460.,1390.,p.y);
+  let forestTint=northForest*lowland*(.38+.62*cover);
+  developed=mix(developed,developed*vec3f(.48,.69,.39)+vec3f(.006,.018,.004),forestTint*.62);
   let delta=outwashPlain(developed,station,p.x,p.y,base,radiance*shadow,sun,bars,courses,silt,braid);
   // The shallow wash and damp littoral continue under the survey.
   // Above the first bench its actual scree and scrub take precedence.
