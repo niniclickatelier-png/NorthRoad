@@ -1,29 +1,30 @@
 # NorthRoad
 
-Independent driving-game adaptation of Longway for the Karaj–Chalus road corridor in Iran.
+NorthRoad is an independent driving-game adaptation of the Longway codebase, targeting Iran's Karaj–Chalus road corridor and a Peugeot 207.
 
-## Development snapshot
+## Current development state
 
-- Project version: 0.1.0-alpha.3
-- Active branch: development
-- Engine: Three.js / WebGPU with browser fallback
-- Build tool: Vite
-- The current procedural route is adapted as a work in progress. It is not yet a surveyed reconstruction of the real road.
-- The source Targa vehicle is still present; Peugeot 207 integration is not yet complete.
-- Production browser build is not yet verified.
+- Three.js browser driving systems and Vite build are retained as the technical base.
+- The route chapters now follow Karaj, Karaj Dam, Asara, Gachsar, Dizin, Kandovan Tunnel, Siah Bisheh, Hezar Cham, Hoseinabad, Valiabad, Marzanabad, Chalus and the Caspian Sea.
+- Humid-forest and river-corridor influence masks are provisional procedural cues, not surveyed geographic data.
+- Weather state and lighting progress from sunshine through cloud, rain, mountain mist, clearing, sunset, blue hour and night.
+- The original Targa model remains in the source; Peugeot 207 integration is not complete.
+- The procedural route retains the source project's 32.4 km loop and legacy terrain. This is not yet a geographically accurate reconstruction of the entire real road.
 
 ## Run locally
 
-Requires Node.js 22+ and npm.
+Requires Node.js 22+ and npm:
 
-```bash
+```sh
 npm ci
 npm run dev
 ```
 
-```bash
+Build and test:
+
+```sh
 npm run build
 npm test
 ```
 
-NorthRoad is independent from THE LAST WAYPOINT and Sookhtino. The upstream Longway repository is not modified.
+The game is driving-only; there is no walk-on-foot mechanic.

@@ -1,0 +1,7 @@
+# Offline asset builds, CPython 3.12
+numpy==2.5.5
+scipy==1.18.1
+pillow==13.0.0
+numba==0.68.1
+rasterio==1.5.2
+embreex==4.4.0.post1

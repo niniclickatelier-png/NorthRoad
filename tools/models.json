@@ -1,0 +1,20 @@
+{
+  "claret": {
+    "author": "alina-lotz (https://sketchfab.com/alina-lotz)",
+    "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "source": "https://sketchfab.com/3d-models/low-poly-shabby-suitcase-a798eb12c00b4acbb91e65e6ee350c2d",
+    "title": "Low-poly shabby suitcase",
+    "present_credit": "alina-lotz",
+    "mesh_source": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-057/a798eb12c00b4acbb91e65e6ee350c2d.glb",
+    "sha256": "17715a8a058d044ecad468bd792bdb69b21ea519ed8a5b12af6ddcc8c3ef659d"
+  },
+  "honey": {
+    "author": "sp1cy.offc (https://sketchfab.com/Sp1cy.Offc)",
+    "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "source": "https://sketchfab.com/3d-models/travelers-suitcase-24deeb105683487eb54250a441029013",
+    "title": "Traveler's Suitcase",
+    "present_credit": "sp1cy.offc",
+    "mesh_source": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-057/24deeb105683487eb54250a441029013.glb",
+    "sha256": "59f554a3c2e8d6cbd13f4d155fa1608e1ecfd6e3d3d1703f68224cd896081723"
+  }
+}

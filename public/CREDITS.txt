@@ -1,0 +1,109 @@
+ENDLESS ROAD     /     Southern Alps
+
+A fictional route inspired by a drive in New Zealand. Denis supplied the
+Aoraki / Mount Cook road, Hooker River and tussock photographs used for
+the lighting and colour studies.
+
+LANDSCAPE
+
+The following three datasets use Creative Commons Attribution 4.0.
+https://creativecommons.org/licenses/by/4.0/
+
+• New Zealand LiDAR 1m DEM. Sourced from the LINZ Data Service.
+  © Toitū Te Whenua Land Information New Zealand.
+  https://data.linz.govt.nz/layer/121859-new-zealand-lidar-1m-dem/
+  The elevation survey was resampled and reshaped around the road.
+  Relief, horizon, drainage and visibility fields and the title sequence's
+  two smaller mountain meshes were derived from it.
+
+• New Zealand 10m Satellite Imagery (2025–2026).
+  Modified ESA Sentinel-2 imagery, sourced from LINZ Data Service
+  and licensed by Planet under CC BY 4.0.
+  https://data.linz.govt.nz/layer/125334-new-zealand-10m-satellite-imagery-2025-2026/
+  Colour and slope analysis contributed to the land cover masks.
+
+• Canterbury 0.3m Rural Aerial Photos (2015–2016).
+  © Canterbury Aerial Imagery Consortium (CAI). Produced by AAM NZ
+  and sourced from the LINZ Data Service. The surface classification
+  and texture detail were adapted for the icefields, talus, pasture
+  and the carved channels and gravel bars at the head of the lake.
+  https://data.linz.govt.nz/layer/3519-canterbury-03m-rural-aerial-photos-2015-16/
+
+The limestone spires use the 2.5 m DTM of the Langkofel / Sassolungo
+area from the Provincia Autonoma di Bolzano – Alto Adige (CC0). The
+survey was reprojected, cropped, rotated and scaled for Glacier Pass.
+https://data.civis.bz.it/it/dataset/modello-digitale-del-terreno-dtm-25m
+
+THE CAR AND THE TRAVELLER
+
+The body, glass, wheels, lighting, cockpit and luggage rack were built
+for Endless Road. Proportion studies used the following Outlines drawings
+under Creative Commons Attribution 4.0.
+https://creativecommons.org/licenses/by/4.0/
+https://getoutlines.com/blueprints/28372/1967-porsche-911-targa-targa-blueprints
+https://getoutlines.com/blueprints/28234/1967-porsche-911-tag-blueprints
+
+The two cases use Creative Commons Attribution 4.0 models from
+Sketchfab via Objaverse. They were cleaned, resized, compressed,
+relit and mounted with new hardware, straps and stitching.
+https://creativecommons.org/licenses/by/4.0/
+
+• Traveler's Suitcase by sp1cy.offc
+  https://sketchfab.com/3d-models/travelers-suitcase-24deeb105683487eb54250a441029013
+• Low-poly shabby suitcase by alina-lotz
+  https://sketchfab.com/3d-models/low-poly-shabby-suitcase-a798eb12c00b4acbb91e65e6ee350c2d
+
+The driver combines a reposed and adapted Tevy Dog Walker rig with
+a retopologised and retextured Grab3D Human Head. Both use CC0.
+https://tevy.dev/models/dog-walker
+https://grab3d.com/models/anatomy/human-head/
+
+The young passenger and Labradoodle were made for Endless Road. Original
+character images by Google Nano Banana 3 and 3D bases by Meshy 7.5 via fal.
+The seated outfit, hands, booster, rigging and animation were built for
+the 912 Targa.
+
+Paint names and codes follow the Rennbow Porsche colour archive.
+Rubystone Red (Ruby Star) / Sternrubin, 82N
+https://www.rennbow.org/porsche-colors/Rubystone
+https://www.rennbow.org/porsche-colors/Rubystar
+Ultraviolet / Ultraviolett, M4A
+https://www.rennbow.org/porsche-colors/Ultraviolet
+
+Porsche, the designations and the crest belong to Porsche AG.
+This independent project has no sponsorship or affiliation with Porsche.
+
+SURFACES
+
+The following scans and sky source use the CC0 dedication.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Poly Haven supplied the stone meshes, terrain, leather, bark, road,
+snow and high cloud sources. Asset pages appear at https://polyhaven.com/a/
+followed by these identifiers.
+
+  boulder_01              coast_land_rocks_03     rock_09
+  rocky_terrain_02        marble_cliff_05         rock_face_03
+  asphalt_02              gravel_ground_01        tarred_gravel
+  aerial_grass_rock       withered_grass          brown_leather
+  snow_01                 pine_bark               forrest_ground_01
+  kloofendal_38d_partly_cloudy_puresky
+
+ambientCG supplied the displacement and fracture maps used in the cuttings.
+https://ambientcg.com/view?id=Rock027
+https://ambientcg.com/view?id=Rock051
+
+SOUND AND SOFTWARE
+
+The hidden radio cut re-voices this game's own First Light recording
+with two pulse channels, triangle bass and noise. The horn, wings,
+strap effects and puppy barks were generated with Sound and edited
+for the drive.
+
+Endless Road's original radio, engine, gearbox and tyre sounds,
+along with the starter, key and lens clicks, were generated with Sound.
+Web Audio mixes them with arcade engine, wind and water synthesis.
+The mix follows engine speed, throttle, clutch and camera position.
+
+Three.js and meshoptimizer are distributed under the MIT license.
+See THIRD-PARTY.txt beside this file for the copyright and license texts.

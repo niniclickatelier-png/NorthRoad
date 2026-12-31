@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171a18">
+<meta name="application-name" content="NorthRoad">
+<meta name="apple-mobile-web-app-title" content="NorthRoad">
+<meta name="description" content="A driving journey from Karaj through the Chalus road corridor to the Caspian Sea.">
+<meta property="og:title" content="NorthRoad — Karaj to Chalus">
+<meta property="og:description" content="A driving journey from Karaj through the Alborz mountains to the Caspian Sea.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://endlessroad-alps.vercel.app/cover.webp">
+<meta property="og:image:alt" content="A cream Porsche 912 Targa with two suitcases on the roof in the Tasman Valley.">
+<title>NorthRoad — Karaj to Chalus</title>
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<style>
+  body{margin:0;background:#000;overflow:hidden}
+  #leader{position:fixed;inset:0;z-index:20}
+  #leader,#screening .leader{display:grid;place-items:center;background:radial-gradient(circle 64.44vmin,#092216,#010604)}
+  #leader::after,#screening .leader::after{
+    content:"";width:80vmin;aspect-ratio:144/52;filter:drop-shadow(0 0 .65vmin #3eff87aa);
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 52' shape-rendering='crispEdges'%3E%3Cpath fill='%2390ffb7' d='M1 0h3v1H1zM0 1h1v6H0zM4 1h1v6H4zM1 3h3v1H1zM7 1h2v2H7zM7 4h2v2H7zM12 0h1v2h-1zM13 2h1v1h-1zM14 3h1v1h-1zM15 4h1v1h-1zM16 5h1v2h-1zM18 0h1v1h-1zM19 1h1v1h-1zM20 2h1v1h-1zM21 3h1v1h-1zM20 4h1v1h-1zM19 5h1v1h-1zM18 6h1v1h-1zM24 0h5v8h-5z'/%3E%3C/svg%3E") center/contain no-repeat
+  }
+  .still #leader{background:#000}
+  .still #leader::after{width:10px;aspect-ratio:1;border-radius:50%;background:#fff;filter:none}
+  .recovering #leader::after,#screening[data-resume] .leader::after{
+    content:"A:\\> RESUME ROAD_";aspect-ratio:auto;width:auto;background:none;
+    font:600 clamp(14px,3.8vmin,32px)/1.3 ui-monospace,monospace;color:#90ffb7
+  }
+  .recovering #loader:not(.failed){display:none}
+  .lab #leader,.lab #loader{display:none}
+</style>
+<script>
+  // Match wantsIntro before the loader arrives, even on a deep link.
+  {
+    const p=new URLSearchParams(location.search)
+    const still=matchMedia('(prefers-reduced-motion: reduce)').matches||['s','view','paused','clean','debug'].some(key=>p.has(key))
+    // A WebKit content process can disappear without firing device.lost.
+    // Continue at the key before painting anything, even on a cold reload.
+    let recovering=p.has('gpuRetry')||history.state?.endlessRoadOpening
+    try{recovering||=sessionStorage.getItem('endlessRoadOpening')==='1'}catch{}
+    if(p.has('film')||p.has('lab'))document.documentElement.className='lab'
+    else if(recovering)document.documentElement.className='recovering'
+    else if(!p.has('rehearse')&&(p.has('intro')?p.get('intro')==='0':still))document.documentElement.className='still'
+  }
+</script>
+</head>
+<body>
+<canvas id="road" aria-label="NorthRoad, a drive in the Southern Alps. Drag to look around. Use the arrow keys or Shift and drag to drive. On touchscreens, drag in the upper half to look and in the lower half to drive."></canvas>
+<div id="leader" aria-hidden="true"></div>
+<section id="loader" aria-label="Preparing the drive">
+  <div id="landscape" aria-hidden="true">
+    <img id="cover" data-src="/cover.webp" fetchpriority="high" alt="">
+  </div>
+  <div id="edition">
+    <span class="signature">NorthRoad</span>
+    <span>Southern Alps</span>
+  </div>
+  <div id="tuner">
+    <button id="listen" type="button" aria-pressed="false">
+      <i aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><path d="M5 3.9q0-1.5 1.4-.8l10.2 6.1q1.4.8 0 1.6L6.4 17q-1.4.7-1.4-.9z"/></svg>
+        <b></b><b></b><b></b><b></b><b></b>
+      </i>
+      <span>Listen while loading</span>
+    </button>
+    <button id="tune-next" type="button" aria-label="Next track" hidden></button>
+  </div>
+  <label id="picture">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 7h4m5 0h11M2 17h11m5 0h4"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>
+    <span>High</span>
+    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+    <select aria-label="Picture quality">
+      <option value="high">High · Finer detail</option>
+      <option value="medium">Medium · Balanced</option>
+      <option value="low">Low · Save power</option>
+    </select>
+  </label>
+
+  <section id="journal" aria-label="Route preview">
+    <div aria-live="polite" aria-atomic="true">
+      <div id="folio">
+        <svg width="38" height="21" viewBox="0 0 42 22" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.35" aria-hidden="true">
+          <path d="M1 20 12 6l4 5m-7 9L24 1l8 11 2-2 7 10M18 9l3.5-1 2 2.5 2-1.5 1.5 2 2-3M8 11l3-1 1 2 1.5-1M26 20l6-8"/>
+        </svg>
+        Route notes <span><b>01</b> / 05</span>
+      </div>
+      <h2>Tasman Valley</h2>
+      <p></p>
+    </div>
+    <div id="filmstrip">
+      <button type="button" id="previous-note" aria-label="Previous route note"></button>
+      <div id="stills"></div>
+      <button type="button" id="next-note" aria-label="Next route note"></button>
+    </div>
+  </section>
+
+  <div id="departure">
+    <div id="loadingline" role="progressbar" aria-label="Loading the drive" aria-valuenow="0">
+      <i></i>
+      <div>
+        <svg viewBox="0 0 82 34" fill="currentColor" aria-hidden="true">
+          <path d="M4 26 2 24l1-6 9-2c7-2 14-8 22-8h11c6 0 10 6 16 8l11 1q7 .7 8.5 6l-1 4-6 .9a8 8 0 0 0-16 0h-31a8 8 0 0 0-16 0L3 27zM18 16h12l2-6c-4 0-11 4-14 6zm16-6-1 6h8v-6zm9 0v6h14c-4-3-8-6-14-6z" fill-rule="evenodd"/>
+          <path d="M19 15h-2l5-2 5-2-3 3zm8-12h18v4H27zm3-3h13v2H30z"/>
+          <g fill="none" stroke="currentColor" stroke-width="2.8"><circle cx="18.5" cy="27.5" r="4.7"/><circle cx="65.5" cy="27.5" r="4.7"/></g>
+          <circle cx="18.5" cy="27.5" r="1.9"/><circle cx="65.5" cy="27.5" r="1.9"/>
+        </svg>
+      </div>
+    </div>
+    <div id="readout">
+      <span id="percent">0%</span>
+      <span id="loadstatus" role="status">Preparing the drive</span>
+      <span id="load-detail"></span>
+      <span id="eta">Estimating…</span>
+      <button type="button" id="retry" hidden>Try again</button>
+    </div>
+  </div>
+</section>
+<pre id="problem" role="alert"></pre>
+<dialog id="recover" aria-labelledby="recover-title" aria-describedby="recover-copy">
+  <span class="signature">NorthRoad</span>
+  <h2 id="recover-title">Graphics interrupted</h2>
+  <p id="recover-copy">Restart at this point on the road with lower graphics settings to use less memory.</p>
+  <button type="button" autofocus>Resume in Low quality</button>
+</dialog>
+<script type="module" src="/src/main.js"></script>
+</body></html>
