@@ -10,12 +10,13 @@
 <meta property="og:title" content="NorthRoad — Karaj to Chalus">
 <meta property="og:description" content="A driving journey from Karaj through the Alborz mountains to the Caspian Sea.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://endlessroad-alps.vercel.app/cover.webp">
-<meta property="og:image:alt" content="A cream Porsche 912 Targa with two suitcases on the roof in the Tasman Valley.">
+ <meta property="og:image:alt" content="A driving journey from Karaj through the Alborz Mountains to the Caspian Sea.">
 <title>NorthRoad — Karaj to Chalus</title>
 <link rel="icon" href="/mark.svg" type="image/svg+xml">
 <style>
   body{margin:0;background:#000;overflow:hidden}
+  /* Do not show the upstream Alps/Porsche cover art in NorthRoad. */
+  #landscape,#filmstrip,#stills{display:none!important}
   #leader{position:fixed;inset:0;z-index:20}
   #leader,#screening .leader{display:grid;place-items:center;background:radial-gradient(circle 64.44vmin,#092216,#010604)}
   #leader::after,#screening .leader::after{
@@ -47,7 +48,7 @@
 </script>
 </head>
 <body>
-<canvas id="road" aria-label="NorthRoad, a drive in the Southern Alps. Drag to look around. Use the arrow keys or Shift and drag to drive. On touchscreens, drag in the upper half to look and in the lower half to drive."></canvas>
+<canvas id="road" aria-label="NorthRoad, a drive from Karaj through the Alborz Mountains to the Caspian Sea. Drag to look around. Use arrow keys or Shift and drag to drive. On touchscreens, drag in the upper half to look and lower half to drive."></canvas>
 <div id="leader" aria-hidden="true"></div>
 <section id="loader" aria-label="Preparing the drive">
   <div id="landscape" aria-hidden="true">
@@ -55,7 +56,7 @@
   </div>
   <div id="edition">
     <span class="signature">NorthRoad</span>
-    <span>Southern Alps</span>
+    <span>Alborz Mountains · Mazandaran</span>
   </div>
   <div id="tuner">
     <button id="listen" type="button" aria-pressed="false">
@@ -84,9 +85,9 @@
         <svg width="38" height="21" viewBox="0 0 42 22" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.35" aria-hidden="true">
           <path d="M1 20 12 6l4 5m-7 9L24 1l8 11 2-2 7 10M18 9l3.5-1 2 2.5 2-1.5 1.5 2 2-3M8 11l3-1 1 2 1.5-1M26 20l6-8"/>
         </svg>
-        Route notes <span><b>01</b> / 05</span>
+        Route notes <span><b>01</b> / 13</span>
       </div>
-      <h2>Tasman Valley</h2>
+      <h2>Karaj</h2>
       <p></p>
     </div>
     <div id="filmstrip">
