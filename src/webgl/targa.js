@@ -128,7 +128,8 @@ export function targa(scene,a,{sun,layers}){
   for(const key of ['chrome','rim','rubber','black','brass'])trim[key]=coating(key,vec3(1))
   trim.rail=trim.chrome
   trim.oak=new T.MeshBasicMaterial({color:0x873923})
-  const plate=print(numberPlate(true))
+  const isPeugeot=!!a.targa.userData.northroadPeugeot
+  const plate=print(numberPlate(true,isPeugeot))
   for(const [z,y] of [[2.024,.456],[-1.988,.256]]){
     piece(body,new T.PlaneGeometry(.356,.122),plate,0,y,z+.007*Math.sign(z)).rotation.y=z<0?Math.PI:0
   }
@@ -136,6 +137,7 @@ export function targa(scene,a,{sun,layers}){
   const {rack,bags}=luggage(body,a,trim,null)
   const deck=deckCarrier(trim,null)
   body.add(deck)
+  if(isPeugeot){rack.visible=false;bags.visible=false;deck.visible=false}
   const lever=shifter(body,a.targa,trim.black,{polish:()=>null})
   const mount=new T.Group(),wheel=a.targa.getObjectByName('steering')
   mount.position.copy(hub)
@@ -171,8 +173,15 @@ export function targa(scene,a,{sun,layers}){
     position(v,r)
     lamps.value.set(v.brake||0,v.lamps??r.lamps,r.tunnel)
     ivory.value.setHex(swatches[v.color]?.rgb??swatches[0].rgb).convertLinearToSRGB()
-    panel.visible=rack.visible=bags.visible=!v.open
-    deck.visible=!!v.open
+    if(isPeugeot){
+      panel.visible=true
+      rack.visible=false
+      bags.visible=false
+      deck.visible=false
+    }else{
+      panel.visible=rack.visible=bags.visible=!v.open
+      deck.visible=!!v.open
+    }
     look.visible=!v.cockpit
     look.rotation.y=.029+.159*v.wheel
     turn(pose,mount.quaternion,v.wheel||0,v.cockpit,v)
