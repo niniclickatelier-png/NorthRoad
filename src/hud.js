@@ -105,7 +105,7 @@ const template=`
   <section class="glass" id="panel" aria-labelledby="panel-title" hidden>
     <div class="title"><h2 id="panel-title">Settings</h2>${button('close','Close','close')}</div>
     <div id="setup">
-      ${button('replay','Replay intro','play','<span>Replay intro</span>')}
+      
       <button id="visitors" type="button" role="switch" aria-checked="true">Roadside encounters<span class="toggle"></span></button>
       <button id="wishes" type="button" role="switch" aria-checked="false" hidden>Optional passenger wishes<span class="toggle"></span></button>
       <hr>
