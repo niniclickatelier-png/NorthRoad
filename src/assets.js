@@ -7,8 +7,9 @@ import {media,mediaSize,compactPath,previewPath} from './media.js'
 import {regional,regionsAt,surveyMaps} from './route-assets.js'
 import {uploadSurvey} from './survey-upload.js'
 import {unpackPosts} from './elevation.js'
+import {peugeot207} from './peugeot207.js'
 
-const models=['targa','coat','portrait','honey','claret','gravel','basalt','granite']
+const models=['coat','portrait','honey','claret','gravel','basalt','granite']
 const textures=['chip','chip-n','seal','foam','powder','scree','scree-n','talus','beds','splits','asphalt','asphalt-n','grass','meadow','pasture','rock','rock-n','ground','shale','shale-n','hide','flora','scrub','contact','clouds','cirrus']
 const terrain=[...surveyMaps,'bars','soundings','karst','gorge']
 const inflate=blob=>new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
@@ -94,7 +95,8 @@ export async function assets({progress,film,compact,renderer,compression,manager
     const packing=compression&&names.some(name=>surfaceMaps.includes(name))
     let loaded=0,decoded=0,cached=0,next=0
     const queue=names.map(name=>{
-      const [path,decode]=source(name,upgrade,background,signal)
+      const virtual=name==='targa'
+      const [path,decode]=virtual?[null,peugeot207]:source(name,upgrade,background,signal)
       let job
       if(packing&&surfaceMaps.includes(name)){
         job=Promise.withResolvers()
@@ -103,7 +105,7 @@ export async function assets({progress,film,compact,renderer,compression,manager
         job.promise.catch(()=>{})
         jobs.set(name,job.promise)
       }
-      return {name,path,decode,job,size:mediaSize(path)}
+      return {name,path,decode,job,virtual,size:virtual?0:mediaSize(path)}
     })
     const total=queue.reduce((n,b)=>n+b.size,0)
     const count=names.length+jobs.size
@@ -112,9 +114,9 @@ export async function assets({progress,film,compact,renderer,compression,manager
     async function read(){
       while(next<queue.length){
         signal.throwIfAborted()
-        const {name,path,decode,job,size}=queue[next++]
+        const {name,path,decode,job,size,virtual}=queue[next++]
         let previous=0,fromCache=0
-        const value=await media(path,decode,notify?(current,hit)=>{
+        const value=virtual?decode():await media(path,decode,notify?(current,hit)=>{
           const bytes=Math.min(size,current)
           loaded+=bytes-previous
           cached-=fromCache
@@ -148,12 +150,11 @@ export async function assets({progress,film,compact,renderer,compression,manager
   }
   const early=streaming?regionsAt(start):Object.keys(regional)
   // The occlusion table is valid only at the full survey pitch.
-  const opening=['massif',...models,...textures,...surveyMaps,'bars','soundings',...early.flatMap(k=>regional[k])]
+  const opening=['massif','targa',...models,...textures,...surveyMaps,'bars','soundings',...early.flatMap(k=>regional[k])]
   if(!compact)opening.push('sight')
   // The live title uses a second survey. Quote the size of the exact
   // variant it will request without adding it to the first-frame meter.
-  const lakeBytes=early.includes('cirque')?0:regional.cirque.reduce((sum,name)=>
-    sum+mediaSize(source(name,false,true,lifetime)[0]),0)
+  const lakeBytes=0
   const maps=await batch(opening,progress)
   return {maps,load:(names,notify)=>batch(names,notify,false,streaming),
     upgrade:streaming&&!compact?names=>batch(names,null,true,true):null}
