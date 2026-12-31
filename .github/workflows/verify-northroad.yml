@@ -31,9 +31,10 @@ jobs:
           code = code.replace("    const night=1-weather.day\n", "")
           old = "    l.sunColor.value.set(1.59+.19*g,1.33-.71*g,1.1-.84*g)"
           new = "    l.sunColor.value.set((1.59+.19*g)*(.48+.52*weather.day),(1.33-.71*g)*(.56+.44*weather.day),(1.1-.84*g)*(.78+.22*weather.day))"
-          if old not in code:
-              raise SystemExit("Expected original sun colour line was not found; no lighting patch applied.")
-          code = code.replace(old, new, 1)
+          if old in code:
+              code = code.replace(old, new, 1)
+          elif new not in code:
+              raise SystemExit("Expected sun colour line was not found; no lighting patch applied.")
           p.write_text(code)
 
           Path("tests/northroad-corridor.test.mjs").write_text(textwrap.dedent("""          import {test} from 'node:test'
@@ -108,8 +109,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/light.js tests/
-          git commit -m "Complete weather lighting and add NorthRoad regression tests"
-          git push origin HEAD:development
+          if ! git diff --cached --quiet; then
+            git commit -m "Complete weather lighting and add NorthRoad regression tests"
+            git push origin HEAD:development
+          fi
 
       - name: Install dependencies and build
         run: |
@@ -117,10 +120,10 @@ jobs:
           npm run build
 
       - name: Run test suite
-        continue-on-error: true
         run: npm test
 
       - name: Upload web build
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: NorthRoad-web-build
