@@ -35,21 +35,16 @@ jobs:
           from pathlib import Path
           p = Path("vite.config.js")
           s = p.read_text()
-          s = s.replace(
-              "export default defineConfig(async({command,isPreview})=>{",
-              "export default defineConfig(async({command,isPreview})=>{\n  const basePath=process.env.GITHUB_PAGES==='true'?'/NorthRoad/':'/'",
-              1
-          )
-          s = s.replace(
-              "  return {\n    server:{headers},",
-              "  return {\n    base:basePath,\n    server:{headers},",
-              1
-          )
-          s = s.replace(
-              "html.replaceAll('/cover.webp','/'+artworkPath)",
-              "html.replaceAll('/cover.webp',basePath+artworkPath)",
-              1
-          )
+          marker = "export default defineConfig(async({command,isPreview})=>{"
+          base_line = "  const basePath=process.env.GITHUB_PAGES==='true'?'/NorthRoad/':'/'"
+          while base_line + "\\n" + base_line + "\\n" in s:
+              s = s.replace(base_line + "\\n" + base_line + "\\n", base_line + "\\n")
+          if base_line not in s:
+              s = s.replace(marker, marker + "\\n" + base_line, 1)
+          if "    base:basePath," not in s:
+              s = s.replace("  return {\\n    server:{headers},", "  return {\\n    base:basePath,\\n    server:{headers},", 1)
+          if "html.replaceAll('/cover.webp',basePath+artworkPath)" not in s:
+              s = s.replace("html.replaceAll('/cover.webp','/'+artworkPath)", "html.replaceAll('/cover.webp',basePath+artworkPath)", 1)
           if "base:basePath" not in s or "basePath+artworkPath" not in s:
               raise SystemExit("Vite Pages base-path patch did not apply.")
           p.write_text(s)
