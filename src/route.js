@@ -9,12 +9,12 @@ export const LENGTH = 32400, CRUISE = 18, TILE = 180, LANE = 1.63
 export const coastDrop=d=>band(18420,21180,29030,31900,d)
 // These profiles also run in the vertex shader so exposed bedrock and
 // the ground underneath it use the same snow line on every lap.
-export const snowCover=(d,envelope=band)=>envelope(10390,11890,14430,16090,d)
+export const snowCover=()=>0
 export const waterfallMist=(d,envelope=band,maximum=Math.max)=>maximum(
   envelope(6760,6900,7080,7280,d),envelope(12840,12980,13160,13370,d),
   envelope(18160,18300,18480,18680,d))
 export const coastal=(d,envelope=band)=>envelope(19600,22200,29800,32350,d)
-export const forestCover=(d,envelope=band)=>envelope(14300,16900,19800,22700,d)
+export const forestCover=(d,envelope=band)=>envelope(3600,6500,28100,30700,d)
 export const broadleafCover=(d,envelope=band)=>Math.max(
   envelope(1750,2850,5200,6650,d),
   envelope(6900,8250,10300,11900,d),
@@ -91,7 +91,7 @@ export function route(s) {
   const d=mod(s,LENGTH), lap=floor(s/LENGTH), p=d/LENGTH*TAU
   const coast=coastal(d)
   const lake=lakeside(d)
-  const alpine=band(8900,11040,14750,16800,d)
+  const alpine=0
   const broadleaf=broadleafCover(d)
   const mountainForest=mountainForestCover(d)
   const wood=Math.max(forestCover(d),humidForest(d)*.82,broadleaf*.94,mountainForest*.88)
