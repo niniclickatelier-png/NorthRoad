@@ -123,9 +123,9 @@ export function wantsIntro(params,reduced=false){
   return !params.has('gpuRetry')&&wantsOpening(params,reduced)
 }
 function wantsOpening(params,reduced){
-  if(params.has('rehearse'))return true
-  if(params.has('intro'))return params.get('intro')!=='0'
-  return !reduced&&!['s','view','paused','clean','debug'].some(k=>params.has(k))
+  // The upstream cinematic depicts the Alps and a Porsche. NorthRoad
+  // starts directly at the Karaj road until its own film is authored.
+  return params.has('rehearse')
 }
 // A resume of an existing drive includes its route station. Never send
 // it back to the car park or play another starter over a running engine.
