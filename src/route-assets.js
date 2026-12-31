@@ -8,18 +8,14 @@ export const surveyLayers=[
 ]
 export const surveyMaps=new Set(surveyLayers.flat())
 export const regional={
-  cirque:['needles','karst','gorge'],
-  pass:['sprays','powder-n']
+  forest:['sprays']
 }
 
 // Use the same visibility interval for the draw and the fetch. One tile
 // of overlap covers any station between the first frame and the next
 // streaming tick, including direct links a few metres before the cut.
-export const cirqueStart=3950
-export function cirqueVisible(s,lead=0){
-  const d=mod(s,LENGTH)
-  return d+lead>cirqueStart&&d<27100
-}
+export const cirqueStart=LENGTH+1
+export function cirqueVisible(){return false}
 
 export const waterfallReach=1120
 export const waterReach=1840
@@ -33,14 +29,10 @@ export function nearFalls(s,lead=0){
   return cataracts.some(c=>Math.abs(c.s-station)<waterfallReach+TILE+lead)
 }
 
-export function regionsAt(s,lead=0){
-  const required=[]
-  if(cirqueVisible(s,TILE+lead))required.push('cirque')
-  // Snow begins at 10390 m, forest at 10600 m. The tunnel roofs in
-  // the last two valleys also use the snow-capable ground material.
-  const d=mod(s,LENGTH)
-  if(d+12*TILE+lead>=10390)required.push('pass')
-  return required
+export function regionsAt(){
+  // The NorthRoad corridor uses a continuous broadleaf woodland pass.
+  // Glacial cirque and snow-survey assets from the source game are omitted.
+  return ['forest']
 }
 
 // A seek, a running tile stream and a phone rehearsal can all request
