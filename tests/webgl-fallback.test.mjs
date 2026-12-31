@@ -11,13 +11,12 @@ const webglRenderer=read('../src/webgl/renderer.js')
 const webgpuAssets=read('../src/assets.js')
 
 test('a WebGPU adapter failure switches once to a fresh WebGL 2 page',()=>{
-  assert.match(main,/adapterUnavailable=!context&&!params\.has\('renderer'\)/)
-  assert.match(main,/WebGPU couldn’t \(\?:access a graphics adapter\|create a graphics device\)/)
-  assert.match(main,/url\.searchParams\.set\('renderer','webgl2'\)/)
-  assert.match(main,/location\.replace\(url\)/)
-  assert.match(main,/if\(webgl&&!context\)return showBrowserHelp\(\)/)
+  assert.ok(main.includes("adapterUnavailable=!context&&!params.has('renderer')"))
+  assert.ok(main.includes("/WebGPU couldn’t (?:access a graphics adapter|create a graphics device)/"))
+  assert.ok(main.includes("url.searchParams.set('renderer','webgl2')"))
+  assert.ok(main.includes("location.replace(url)"))
+  assert.ok(main.includes("if(webgl&&!context)return showBrowserHelp()"))
 })
-
 test('the WebGL fallback constructs the NorthRoad Peugeot without a missing GLB',()=>{
   assert.match(webglAssets,/import \{peugeot207\} from '\.\.\/peugeot207\.js'/)
   assert.match(webglAssets,/add\('targa',null,peugeot207,true\)/)
