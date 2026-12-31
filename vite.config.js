@@ -56,6 +56,7 @@ export default defineConfig(async({command,isPreview})=>{
   for(const folder of ['terrain','models','textures','sound']){
     for(const name of readdirSync('public/'+folder)){
       if(name.startsWith('.'))continue
+      if(folder==='models'&&name==='targa.glb')continue
       const path=folder+'/'+name,data=readFileSync('public/'+path)
       media[path]=fingerprint(data)
       if(path==='terrain/massif.bin'||path==='terrain/needles.bin'){
