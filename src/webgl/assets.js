@@ -11,8 +11,8 @@ export async function assets(loading){
   const files=[]
   function add(name,path,decode,virtual=false){files.push({name,path,decode,virtual,bytes:0})}
   add('heights','terrain/massif.bin',async blob=>new Uint16Array(await blob.arrayBuffer()))
-  if(hasMedia('models/peugeot207-eu.glb')){
-    const path=compactPath('models/peugeot207-eu.glb')
+  if(hasMedia('models/NorthRoad-Peugeot-207-European.glb')){
+    const path=compactPath('models/NorthRoad-Peugeot-207-European.glb')
     add('targa',path,async blob=>{
       const model=(await gltf.parseAsync(await blob.arrayBuffer(),'')).scene
       model.userData.northroadPeugeot=true
