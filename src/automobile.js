@@ -1,5 +1,5 @@
-import {wheelAngle,wheelbase} from './steering.js'
-import {stance,hub,tread,uprightHeight,frontTrack,rearTrack,rollingRadius} from './stance.js'
+import {wheelAngle} from './steering.js'
+import {stance,axleGeometry,tread,uprightHeight,rollingRadius} from './stance.js'
 import dimensions from './coachwork.json' with {type:'json'}
 import {claret,honey,ties,strap,edging} from './luggage.js'
 import {beltHoles,buckleHeight,belting} from './belt.js'
@@ -289,7 +289,7 @@ export function luggage(body,a,{rail:trim,brass,oak},cube){
 }
 // The two renderers share the real wheel pivots, contact geometry and suspension.
 export function chassis(scene,original){
-  const car=new T.Group(),body=new T.Group(),wheels=[]
+  const car=new T.Group(),body=new T.Group(),wheels=[],anchors={}
   scene.add(car)
   car.add(body)
   body.add(original)
@@ -298,9 +298,13 @@ export function chassis(scene,original){
     const corner=(side<0?'L':'R')+(front?'F':'B')
     const wheel=original.getObjectByName('wheel'+corner)
     const upright=original.getObjectByName('upright'+corner)
-    steering.position.set(side*(front?frontTrack:rearTrack)*.5,hub,d*wheelbase*.5)
-    wheel.position.sub(steering.position)
-    upright.position.sub(steering.position)
+    // Move the imported hub transform onto the steering pivot itself.
+    // This makes steering and suspension use the actual GLB wheel centre.
+    const anchor=wheel.position.clone()
+    anchors[corner]=anchor
+    steering.position.copy(anchor)
+    wheel.position.set(0,0,0)
+    upright.position.sub(anchor)
     pivot.add(wheel)
     steering.add(pivot,upright)
     car.add(steering)
@@ -308,19 +312,20 @@ export function chassis(scene,original){
     upright.traverse(o=>{if(o.isMesh)o.userData.upright=wheels.length})
     wheels.push({pivot,steering,front})
   }
+  const geometry=axleGeometry(anchors)
   const contact=new T.Vector3()
   function position(state,r){
     const {s,offset=0,steer=0,roll=0,bob=0,nod=0}=state
-    const plane=stance(r,offset,steer)
+    const plane=stance(r,offset,steer,geometry)
     car.position.set(r.x+offset,plane.base,(state.origin||0)-s)
     car.rotation.set(plane.pitch,plane.yaw,plane.bank,'YXZ')
     body.position.y=bob
     body.rotation.set(nod,0,roll)
     for(const {pivot,steering,front} of wheels){
       const {x,z}=steering.position
-      contact.set(x,hub-tread,z).applyEuler(car.rotation)
-      steering.position.y=uprightHeight(plane,contact)
-      steering.rotation.y=front?wheelAngle(state.wheel||0,steering.position.x):0
+      contact.set(x,geometry.hub-geometry.tread,z).applyEuler(car.rotation)
+      steering.position.y=uprightHeight(plane,contact,geometry)
+      steering.rotation.y=front?wheelAngle(state.wheel||0,steering.position.x,geometry.wheelbase):0
       pivot.rotation.x=-(state.travel??s)/rollingRadius
     }
   }

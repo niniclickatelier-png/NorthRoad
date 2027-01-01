@@ -5,13 +5,13 @@ import dimensions from './coachwork.json' with {type:'json'}
 export const {wheelbase}=dimensions
 export const steeringRatio=14.7,gripLimit=1.13
 
-export function curvature(wheel){
-  return Math.tan(wheel/steeringRatio)/wheelbase
+export function curvature(wheel,base=wheelbase){
+  return Math.tan(wheel/steeringRatio)/base
 }
 
-export function wheelAngle(wheel,x){
+export function wheelAngle(wheel,x,base=wheelbase){
   // Both front wheels follow circles about a common point on the rear
-  // axle. The inside wheel turns through the larger angle.
-  const k=curvature(wheel)
-  return Math.atan2(wheelbase*k,1+x*k)
+  // axle. Imported vehicles pass their measured wheelbase here.
+  const k=curvature(wheel,base)
+  return Math.atan2(base*k,1+x*k)
 }

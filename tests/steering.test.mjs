@@ -87,3 +87,17 @@ test('A chapter change preserves explicit manual control and its drivetrain',()=
   drive.seek(LENGTH+5400)
   assert.ok(v.cruise&&v.assistance)
 })
+
+
+test('Ackermann steering uses the imported vehicle wheelbase when supplied',()=>{
+  const importedWheelbase=2.512325
+  for(const sign of [-1,1])for(const amount of [.08,.7,gripLimit]){
+    const shaft=sign*amount
+    const radius=1/curvature(shaft,importedWheelbase)
+    for(const x of [-.757942,.757942]){
+      const angle=wheelAngle(shaft,x,importedWheelbase)
+      const centre=importedWheelbase/Math.tan(angle)-x
+      assert.ok(Math.abs(centre-radius)<1e-9)
+    }
+  }
+})

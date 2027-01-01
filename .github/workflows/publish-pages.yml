@@ -57,6 +57,8 @@ jobs:
             tests/route-assets.test.mjs \
             tests/weather.test.mjs \
             tests/peugeot207.test.mjs \
+            tests/stance.test.mjs \
+            tests/steering.test.mjs \
             tests/hud-controls.test.mjs \
             tests/webgl-fallback.test.mjs
 
