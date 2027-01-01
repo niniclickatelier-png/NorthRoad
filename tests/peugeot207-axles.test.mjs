@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Vector3} from 'three/webgpu'
+import {BoxGeometry,Group,Mesh,Vector3} from 'three/webgpu'
+import {chassis} from '../src/automobile.js'
 import {axleGeometry,wheelHubHeight,uprightHeight} from '../src/stance.js'
 
 test('European Peugeot 207 uses the measured GLB wheel anchors',()=>{
@@ -45,4 +46,47 @@ test('The imported Peugeot keeps its authored wheel hub height during updates',(
   assert.equal(locked,authoredY)
   assert.equal(suspended,uprightHeight(plane,contact,geometry))
   assert.notEqual(suspended,authoredY)
+})
+
+
+test('Imported Peugeot wheel pivots inherit body bob, pitch and roll',()=>{
+  const scene=new Group()
+  const original=new Group()
+  original.userData.northroadPeugeot=true
+  const anchors={
+    LF:new Vector3(-.7579423514,.3212019474,-.6041679644),
+    RF:new Vector3(.7579423514,.3212019474,-.6041679644),
+    LB:new Vector3(-.7579423514,.3212019474,1.9081567459),
+    RB:new Vector3(.7579423514,.3212019474,1.9081567459)
+  }
+  for(const [corner,anchor] of Object.entries(anchors)){
+    const wheel=new Group()
+    wheel.name='wheel'+corner
+    wheel.position.copy(anchor)
+    wheel.add(new Mesh(new BoxGeometry(.2017,.6424,.6424)))
+    original.add(wheel)
+    const upright=new Group()
+    upright.name='upright'+corner
+    upright.position.copy(anchor)
+    original.add(upright)
+  }
+  const rig=chassis(scene,original)
+  assert.equal(rig.wheels.length,4)
+  for(const {steering} of rig.wheels){
+    assert.equal(steering.parent,rig.body,'GLB wheel pivot shares the body transform')
+  }
+
+  rig.position(
+    {s:0,origin:0,offset:0,steer:0,bob:.12,nod:.08,roll:-.11},
+    {x:0,h:0,yaw:0,pitch:0}
+  )
+  scene.updateMatrixWorld(true)
+  for(const {steering} of rig.wheels){
+    const corner=Object.keys(anchors).find(key=>Math.abs(anchors[key].x-steering.position.x)<1e-8&&
+      Math.abs(anchors[key].z-steering.position.z)<1e-8)
+    const expected=anchors[corner].clone()
+    rig.body.localToWorld(expected)
+    const actual=new Vector3().setFromMatrixPosition(steering.matrixWorld)
+    assert.ok(actual.distanceTo(expected)<1e-8,'wheel and fender receive identical body motion')
+  }
 })

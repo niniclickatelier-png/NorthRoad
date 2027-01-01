@@ -291,6 +291,9 @@ export function luggage(body,a,{rail:trim,brass,oak},cube){
 export function chassis(scene,original){
   const car=new T.Group(),body=new T.Group(),wheels=[],anchors={},radii=[]
   const preserveAuthoredHubs=!!original.userData.northroadPeugeot
+  // Imported GLB wheels must inherit the same body bob, pitch and roll as
+  // the fenders. The legacy procedural chassis keeps its separate pivots.
+  const wheelMount=preserveAuthoredHubs?body:car
   scene.add(car)
   car.add(body)
   body.add(original)
@@ -313,7 +316,7 @@ export function chassis(scene,original){
     upright.position.sub(anchor)
     pivot.add(wheel)
     steering.add(pivot,upright)
-    car.add(steering)
+    wheelMount.add(steering)
     wheel.traverse(o=>{if(o.isMesh)o.userData.wheel=wheels.length})
     upright.traverse(o=>{if(o.isMesh)o.userData.upright=wheels.length})
     wheels.push({pivot,steering,front})
