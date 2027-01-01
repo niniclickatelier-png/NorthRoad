@@ -291,9 +291,6 @@ export function luggage(body,a,{rail:trim,brass,oak},cube){
 export function chassis(scene,original){
   const car=new T.Group(),body=new T.Group(),wheels=[],anchors={},radii=[]
   const preserveAuthoredHubs=!!original.userData.northroadPeugeot
-  // Imported GLB wheels must inherit the same body bob, pitch and roll as
-  // the fenders. The legacy procedural chassis keeps its separate pivots.
-  const wheelMount=preserveAuthoredHubs?body:car
   scene.add(car)
   car.add(body)
   body.add(original)
@@ -302,9 +299,17 @@ export function chassis(scene,original){
     const corner=(side<0?'L':'R')+(front?'F':'B')
     const wheel=original.getObjectByName('wheel'+corner)
     const upright=original.getObjectByName('upright'+corner)
-    // Move the imported hub transform onto the steering pivot itself.
-    // This makes steering and suspension use the actual GLB wheel centre.
-    const anchor=wheel.position.clone()
+    // Keep the pivot in the wheel node's original parent coordinate frame.
+    // Reparenting to the outer chassis loses any nested GLB root transform.
+    const wheelParent=wheel.parent
+    const sourceAnchor=wheel.position.clone()
+    const anchor=sourceAnchor.clone()
+    // The supplied model is wider at the axles than the 207 factory track.
+    // Calibrate the hubs to Peugeot's measured front/rear track dimensions.
+    if(preserveAuthoredHubs){
+      const targetTrack=front?1.474:1.469
+      anchor.x=Math.sign(anchor.x)*targetTrack*.5
+    }
     anchors[corner]=anchor
     // Measure the loaded tyre itself; the generic chassis radius is not
     // guaranteed to match a supplied vehicle's GLB dimensions.
@@ -313,10 +318,10 @@ export function chassis(scene,original){
     radii.push(Math.max(size.y,size.z)*.5)
     steering.position.copy(anchor)
     wheel.position.set(0,0,0)
-    upright.position.sub(anchor)
+    upright.position.sub(sourceAnchor)
     pivot.add(wheel)
     steering.add(pivot,upright)
-    wheelMount.add(steering)
+    wheelParent.add(steering)
     wheel.traverse(o=>{if(o.isMesh)o.userData.wheel=wheels.length})
     upright.traverse(o=>{if(o.isMesh)o.userData.upright=wheels.length})
     wheels.push({pivot,steering,front})

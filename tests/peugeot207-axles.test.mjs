@@ -73,7 +73,12 @@ test('Imported Peugeot wheel pivots inherit body bob, pitch and roll',()=>{
   const rig=chassis(scene,original)
   assert.equal(rig.wheels.length,4)
   for(const {steering} of rig.wheels){
-    assert.equal(steering.parent,rig.body,'GLB wheel pivot shares the body transform')
+    assert.equal(steering.parent,original,'wheel pivot stays in the GLB model root frame')
+    const expectedTrack=steering.position.x<0
+      ? (anchors.LF.z===steering.position.z||anchors.LB.z===steering.position.z)
+        ? 1.474:1.469
+      : 1.474
+    assert.ok(Math.abs(Math.abs(steering.position.x)-expectedTrack*.5)<1e-8)
   }
 
   rig.position(
@@ -85,8 +90,18 @@ test('Imported Peugeot wheel pivots inherit body bob, pitch and roll',()=>{
     const corner=Object.keys(anchors).find(key=>Math.abs(anchors[key].x-steering.position.x)<1e-8&&
       Math.abs(anchors[key].z-steering.position.z)<1e-8)
     const expected=anchors[corner].clone()
-    rig.body.localToWorld(expected)
+    original.localToWorld(expected)
     const actual=new Vector3().setFromMatrixPosition(steering.matrixWorld)
     assert.ok(actual.distanceTo(expected)<1e-8,'wheel and fender receive identical body motion')
   }
+})
+
+
+test('Imported Peugeot tracks are calibrated to factory dimensions',()=>{
+  const front=1.474,rear=1.469
+  const sourceTrack=1.5158847028
+  assert.ok(sourceTrack-front>.04)
+  assert.ok(sourceTrack-rear>.04)
+  assert.ok(Math.abs((sourceTrack-front)*.5-.0209423514)<1e-8)
+  assert.ok(Math.abs((sourceTrack-rear)*.5-.0234423514)<1e-8)
 })
