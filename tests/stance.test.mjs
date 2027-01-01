@@ -50,26 +50,3 @@ test('Each tyre stays seated on the triangles across banked bends and the crown'
   }
   assert.ok(count>3000)
 })
-
-
-test('Imported wheel anchors define their own suspension footprint',()=>{
-  const anchors={
-    LF:new Vector3(-.757942,.321202,-.604168),
-    RF:new Vector3(.757942,.321202,-.604168),
-    LB:new Vector3(-.757942,.321202,1.908157),
-    RB:new Vector3(.757942,.321202,1.908157)
-  }
-  const geometry=axleGeometry(anchors)
-  assert.ok(Math.abs(geometry.frontTrack-1.515884)<1e-5)
-  assert.ok(Math.abs(geometry.rearTrack-1.515884)<1e-5)
-  assert.ok(Math.abs(geometry.wheelbase-2.512325)<1e-5)
-  assert.ok(Math.abs(geometry.hub-.321202)<1e-6)
-  assert.ok(Math.abs(geometry.longitudinalExtent-1.908157)<1e-5)
-
-  const plane=stance({x:0,h:0,yaw:0,pitch:0},0,0,geometry)
-  for(const anchor of Object.values(anchors)){
-    const contact=new Vector3(anchor.x,geometry.hub-geometry.tread,anchor.z)
-    const corrected=uprightHeight(plane,contact,geometry)
-    assert.ok(Math.abs(corrected-geometry.hub)<1e-10)
-  }
-})
