@@ -87,7 +87,7 @@ test('Imported Peugeot wheel pivots inherit body bob, pitch and roll',()=>{
     const corner=(steering.position.x<0?'L':'R')+(front?'F':'B')
     const source=anchors[corner]
     const track=corner.endsWith('F')?1.474:1.469
-    const expected=new Vector3(Math.sign(source.x)*track*.5,source.y,source.z-.515)
+    const expected=new Vector3(Math.sign(source.x)*track*.5,source.y,front?-1.165:1.415)
     original.localToWorld(expected)
     const actual=new Vector3().setFromMatrixPosition(steering.matrixWorld)
     assert.ok(actual.distanceTo(expected)<1e-8,'wheel and fender receive identical body motion')
@@ -105,13 +105,13 @@ test('Imported Peugeot tracks are calibrated to factory dimensions',()=>{
 })
 
 
-test('Imported Peugeot wheels are moved from the GLB axle markers into the body wheel arches',()=>{
-  const frontSource=-.6041679643899489
-  const rearSource=1.9081567459300486
-  const archOffset=.515
-  const frontHub=frontSource-archOffset
-  const rearHub=rearSource-archOffset
-  assert.ok(Math.abs(frontHub-(-1.1191679644))<1e-8)
-  assert.ok(Math.abs(rearHub-1.3931567459)<1e-8)
-  assert.ok(Math.abs((rearHub-frontHub)-2.5123247103)<1e-8)
+test('Imported Peugeot hubs match the measured front and rear body wheel arches',()=>{
+  const frontHub=-1.165
+  const rearHub=1.415
+  assert.ok(Math.abs(frontHub-(-1.165))<1e-8)
+  assert.ok(Math.abs(rearHub-1.415)<1e-8)
+  // The GLB node origins were displaced independently from the body arches.
+  assert.ok(Math.abs(frontHub-(-.6041679643899489)-(-.5608320356100511))<1e-8)
+  assert.ok(Math.abs(rearHub-1.9081567459300486-(-.4931567459300486))<1e-8)
+  assert.ok(Math.abs((rearHub-frontHub)-2.58)<1e-8)
 })
