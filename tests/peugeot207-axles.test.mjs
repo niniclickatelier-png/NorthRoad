@@ -83,9 +83,8 @@ test('Imported Peugeot wheel pivots inherit body bob, pitch and roll',()=>{
     {x:0,h:0,yaw:0,pitch:0}
   )
   scene.updateMatrixWorld(true)
-  for(const {steering} of rig.wheels){
-    const corner=Object.keys(anchors).find(key=>Math.abs(anchors[key].x-steering.position.x)<1e-8&&
-      Math.abs(anchors[key].z-steering.position.z)<1e-8)
+  for(const {steering,front} of rig.wheels){
+    const corner=(steering.position.x<0?'L':'R')+(front?'F':'B')
     const source=anchors[corner]
     const track=corner.endsWith('F')?1.474:1.469
     const expected=new Vector3(Math.sign(source.x)*track*.5,source.y,source.z)
