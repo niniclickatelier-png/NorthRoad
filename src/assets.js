@@ -68,7 +68,7 @@ export async function assets({progress,film,compact,renderer,compression,manager
       unpackPosts(new Uint8Array(await inflate(blob)),name==='massif'?1:3)]
     if(name==='sight')return ['terrain/sight.bin',inflate]
     if(name==='targa'){
-      const file='models/peugeot207-eu.glb'
+      const file='models/NorthRoad-Peugeot-207-European.glb'
       if(!hasMedia(file))return [null,peugeot207]
       return [compact?compactPath(file):file,async blob=>{
         const model=(await gltf.parseAsync(await blob.arrayBuffer(),'')).scene
