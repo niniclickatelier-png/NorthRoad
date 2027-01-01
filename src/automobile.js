@@ -309,6 +309,11 @@ export function chassis(scene,original){
     if(preserveAuthoredHubs){
       const targetTrack=front?1.474:1.469
       anchor.x=Math.sign(anchor.x)*targetTrack*.5
+      // In this GLB, both wheel nodes share a +0.515 m longitudinal
+      // offset relative to the body wheel-arch centres. The shell mesh
+      // places the arch crowns at z≈-1.12 m and z≈1.39 m, while the
+      // authored wheel nodes are at z≈-0.604 m and z≈1.908 m.
+      anchor.z-=.515
     }
     anchors[corner]=anchor
     // Measure the loaded tyre itself; the generic chassis radius is not
