@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
-import {media,mediaSize,compactPath} from '../media.js'
+import {media,mediaSize,compactPath,hasMedia} from '../media.js'
 import {peugeot207} from '../peugeot207.js'
 
 // Use the existing content-addressed cache, including the small mobile
@@ -11,7 +11,14 @@ export async function assets(loading){
   const files=[]
   function add(name,path,decode,virtual=false){files.push({name,path,decode,virtual,bytes:0})}
   add('heights','terrain/massif.bin',async blob=>new Uint16Array(await blob.arrayBuffer()))
-  add('targa',null,peugeot207,true)
+  if(hasMedia('models/peugeot207-eu.glb')){
+    const path=compactPath('models/peugeot207-eu.glb')
+    add('targa',path,async blob=>{
+      const model=(await gltf.parseAsync(await blob.arrayBuffer(),'')).scene
+      model.userData.northroadPeugeot=true
+      return model
+    })
+  }else add('targa',null,peugeot207,true)
   for(const name of ['coat','portrait','claret','honey']){
     const path=compactPath('models/'+name+'.glb')
     add(name,path,async blob=>(await gltf.parseAsync(await blob.arrayBuffer(),'')).scene)
