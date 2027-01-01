@@ -3,7 +3,7 @@ import * as T from 'three/webgpu'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 import {pressSurfaces,surfaceMaps} from './press.js'
-import {media,mediaSize,compactPath,previewPath} from './media.js'
+import {media,mediaSize,compactPath,previewPath,hasMedia} from './media.js'
 import {regional,regionsAt,surveyMaps} from './route-assets.js'
 import {uploadSurvey} from './survey-upload.js'
 import {unpackPosts} from './elevation.js'
@@ -67,6 +67,15 @@ export async function assets({progress,film,compact,renderer,compression,manager
     if(name==='massif'||name==='needles')return ['terrain/packed/'+name+'.bin',async blob=>
       unpackPosts(new Uint8Array(await inflate(blob)),name==='massif'?1:3)]
     if(name==='sight')return ['terrain/sight.bin',inflate]
+    if(name==='targa'){
+      const file='models/peugeot207-eu.glb'
+      if(!hasMedia(file))return [null,peugeot207]
+      return [compact?compactPath(file):file,async blob=>{
+        const model=(await gltf.parseAsync(await blob.arrayBuffer(),'')).scene
+        model.userData.northroadPeugeot=true
+        return model
+      }]
+    }
     if(models.includes(name)){
       const file='models/'+name+'.glb'
       return [compact?compactPath(file):file,async blob=>(await gltf.parseAsync(await blob.arrayBuffer(),'')).scene]
@@ -95,8 +104,8 @@ export async function assets({progress,film,compact,renderer,compression,manager
     const packing=compression&&names.some(name=>surfaceMaps.includes(name))
     let loaded=0,decoded=0,cached=0,next=0
     const queue=names.map(name=>{
-      const virtual=name==='targa'
-      const [path,decode]=virtual?[null,peugeot207]:source(name,upgrade,background,signal)
+      const [path,decode]=source(name,upgrade,background,signal)
+      const virtual=path===null
       let job
       if(packing&&surfaceMaps.includes(name)){
         job=Promise.withResolvers()
