@@ -10,6 +10,7 @@ const url=path=>{
   if(import.meta.env?.PROD&&!files[path])throw new Error('Missing media manifest entry for '+path)
   return base+(import.meta.env?.PROD?mediaPath(path,files[path].version):path)
 }
+export const hasMedia=path=>Object.prototype.hasOwnProperty.call(files,path)
 export const mediaSize=path=>{
   const entry=files[path]
   if(!entry)throw new Error('Missing media manifest entry for '+path)
