@@ -10,11 +10,13 @@ test('European Peugeot 207 uses the measured GLB wheel anchors',()=>{
     LB:new Vector3(-.7579423514,.3212019474,1.9081567459),
     RB:new Vector3(.7579423514,.3212019474,1.9081567459)
   }
-  const geometry=axleGeometry(anchors)
+  const geometry=axleGeometry(anchors,.3212019474)
   assert.ok(Math.abs(geometry.frontTrack-1.5158847028)<1e-8)
   assert.ok(Math.abs(geometry.rearTrack-1.5158847028)<1e-8)
   assert.ok(Math.abs(geometry.wheelbase-2.5123247103)<1e-8)
   assert.ok(Math.abs(geometry.hub-.3212019474)<1e-8)
+  assert.ok(Math.abs(geometry.tread-.3212019474)<1e-8)
+  assert.ok(Math.abs(geometry.rollingRadius-.3212019474)<1e-8)
   assert.ok(Math.abs(geometry.longitudinalExtent-1.9081567459)<1e-8)
 })
 

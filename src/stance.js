@@ -12,7 +12,7 @@ const defaultGeometry={
 
 // Derive suspension geometry from the four actual wheel hubs. GLB object
 // origins are not guaranteed to be symmetric around the vehicle root.
-export function axleGeometry(anchors){
+export function axleGeometry(anchors,tyreRadius=tread){
   const lf=anchors.LF,rf=anchors.RF,lb=anchors.LB,rb=anchors.RB
   for(const [name,p] of Object.entries({LF:lf,RF:rf,LB:lb,RB:rb})){
     if(!p||![p.x,p.y,p.z].every(Number.isFinite)){
@@ -26,10 +26,12 @@ export function axleGeometry(anchors){
     rearTrack:Math.abs(rb.x-lb.x),
     wheelbase:Math.abs(rearZ-frontZ),
     hub:(lf.y+rf.y+lb.y+rb.y)*.25,
-    tread,
+    tread:tyreRadius,
+    rollingRadius:tyreRadius,
     longitudinalExtent:Math.max(Math.abs(frontZ),Math.abs(rearZ))
   }
-  if(!(geometry.frontTrack>0&&geometry.rearTrack>0&&geometry.wheelbase>0)){
+  if(!(geometry.frontTrack>0&&geometry.rearTrack>0&&geometry.wheelbase>0&&
+    Number.isFinite(tyreRadius)&&tyreRadius>0)){
     throw new Error('Invalid imported vehicle axle geometry')
   }
   return geometry

@@ -1,5 +1,5 @@
 import {wheelAngle} from './steering.js'
-import {stance,axleGeometry,tread,uprightHeight,rollingRadius} from './stance.js'
+import {stance,axleGeometry,uprightHeight} from './stance.js'
 import dimensions from './coachwork.json' with {type:'json'}
 import {claret,honey,ties,strap,edging} from './luggage.js'
 import {beltHoles,buckleHeight,belting} from './belt.js'
@@ -289,7 +289,7 @@ export function luggage(body,a,{rail:trim,brass,oak},cube){
 }
 // The two renderers share the real wheel pivots, contact geometry and suspension.
 export function chassis(scene,original){
-  const car=new T.Group(),body=new T.Group(),wheels=[],anchors={}
+  const car=new T.Group(),body=new T.Group(),wheels=[],anchors={},radii=[]
   scene.add(car)
   car.add(body)
   body.add(original)
@@ -302,6 +302,11 @@ export function chassis(scene,original){
     // This makes steering and suspension use the actual GLB wheel centre.
     const anchor=wheel.position.clone()
     anchors[corner]=anchor
+    // Measure the loaded tyre itself; the generic chassis radius is not
+    // guaranteed to match a supplied vehicle's GLB dimensions.
+    const bounds=new T.Box3().setFromObject(wheel)
+    const size=bounds.getSize(new T.Vector3())
+    radii.push(Math.max(size.y,size.z)*.5)
     steering.position.copy(anchor)
     wheel.position.set(0,0,0)
     upright.position.sub(anchor)
@@ -312,7 +317,9 @@ export function chassis(scene,original){
     upright.traverse(o=>{if(o.isMesh)o.userData.upright=wheels.length})
     wheels.push({pivot,steering,front})
   }
-  const geometry=axleGeometry(anchors)
+  const radius=radii.reduce((sum,value)=>sum+value,0)/radii.length
+  if(radii.some(value=>Math.abs(value-radius)>.015))throw new Error('Inconsistent imported tyre radii')
+  const geometry=axleGeometry(anchors,radius)
   const contact=new T.Vector3()
   function position(state,r){
     const {s,offset=0,steer=0,roll=0,bob=0,nod=0}=state
@@ -326,7 +333,7 @@ export function chassis(scene,original){
       contact.set(x,geometry.hub-geometry.tread,z).applyEuler(car.rotation)
       steering.position.y=uprightHeight(plane,contact,geometry)
       steering.rotation.y=front?wheelAngle(state.wheel||0,steering.position.x,geometry.wheelbase):0
-      pivot.rotation.x=-(state.travel??s)/rollingRadius
+      pivot.rotation.x=-(state.travel??s)/geometry.rollingRadius
     }
   }
   return {car,body,wheels,position}
