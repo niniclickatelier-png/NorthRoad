@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Vector3} from 'three/webgpu'
-import {axleGeometry} from '../src/stance.js'
+import {axleGeometry,wheelHubHeight,uprightHeight} from '../src/stance.js'
 
 test('European Peugeot 207 uses the measured GLB wheel anchors',()=>{
   const anchors={
@@ -17,7 +17,7 @@ test('European Peugeot 207 uses the measured GLB wheel anchors',()=>{
   assert.ok(Math.abs(geometry.hub-.3212019474)<1e-8)
   assert.ok(Math.abs(geometry.tread-.3212019474)<1e-8)
   assert.ok(Math.abs(geometry.rollingRadius-.3212019474)<1e-8)
-  assert.ok(Math.abs(geometry.longitudinalExtent-1.9081567459)<1e-8)
+  assert.ok(Math.abs(geometry.longitudinalExtent-1.25616235515)<1e-8)
 })
 
 test('Imported axle geometry rejects incomplete or overlapping wheel anchors',()=>{
@@ -27,4 +27,22 @@ test('Imported axle geometry rejects incomplete or overlapping wheel anchors',()
     LB:new Vector3(-.7,.32,-1),RB:new Vector3(.7,.32,-1)
   }
   assert.throws(()=>axleGeometry(invalid),/Invalid imported vehicle axle geometry/)
+})
+
+
+test('The imported Peugeot keeps its authored wheel hub height during updates',()=>{
+  const geometry=axleGeometry({
+    LF:new Vector3(-.757942,.321202,-.604168),
+    RF:new Vector3(.757942,.321202,-.604168),
+    LB:new Vector3(-.757942,.321202,1.908157),
+    RB:new Vector3(.757942,.321202,1.908157)
+  },.321202)
+  const plane={dx:.08,dh:.11,offset:.12,lift:.01}
+  const contact=new Vector3(.758,.0,1.908)
+  const authoredY=.321202
+  const locked=wheelHubHeight(authoredY,plane,contact,geometry,true)
+  const suspended=wheelHubHeight(authoredY,plane,contact,geometry,false)
+  assert.equal(locked,authoredY)
+  assert.equal(suspended,uprightHeight(plane,contact,geometry))
+  assert.notEqual(suspended,authoredY)
 })

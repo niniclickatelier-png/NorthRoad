@@ -28,7 +28,8 @@ export function axleGeometry(anchors,tyreRadius=tread){
     hub:(lf.y+rf.y+lb.y+rb.y)*.25,
     tread:tyreRadius,
     rollingRadius:tyreRadius,
-    longitudinalExtent:Math.max(Math.abs(frontZ),Math.abs(rearZ))
+    // Wheelbase centred footprint; the GLB model origin is offset from its axle midpoint.
+    longitudinalExtent:Math.abs(rearZ-frontZ)*.5
   }
   if(!(geometry.frontTrack>0&&geometry.rearTrack>0&&geometry.wheelbase>0&&
     Number.isFinite(tyreRadius)&&tyreRadius>0)){
@@ -62,4 +63,12 @@ export function uprightHeight({dx,dh,offset,lift},p,geometry=defaultGeometry){
   const distance=offset+p.x+dx*p.z
   const rise=-dh*p.z+sealHeight(distance)-lift
   return geometry.hub+rise+(geometry.hub-geometry.tread)-p.y
+}
+
+
+// The supplied Peugeot model is authored with its wheel hubs already on
+// the correct contact circle. Preserve that vertical anchor; only the
+// procedural fallback should be moved by the legacy suspension solver.
+export function wheelHubHeight(authoredY,plane,contact,geometry,preserveAuthored=false){
+  return preserveAuthored?authoredY:uprightHeight(plane,contact,geometry)
 }

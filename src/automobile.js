@@ -1,5 +1,5 @@
 import {wheelAngle} from './steering.js'
-import {stance,axleGeometry,uprightHeight} from './stance.js'
+import {stance,axleGeometry,wheelHubHeight} from './stance.js'
 import dimensions from './coachwork.json' with {type:'json'}
 import {claret,honey,ties,strap,edging} from './luggage.js'
 import {beltHoles,buckleHeight,belting} from './belt.js'
@@ -290,6 +290,7 @@ export function luggage(body,a,{rail:trim,brass,oak},cube){
 // The two renderers share the real wheel pivots, contact geometry and suspension.
 export function chassis(scene,original){
   const car=new T.Group(),body=new T.Group(),wheels=[],anchors={},radii=[]
+  const preserveAuthoredHubs=!!original.userData.northroadPeugeot
   scene.add(car)
   car.add(body)
   body.add(original)
@@ -331,7 +332,7 @@ export function chassis(scene,original){
     for(const {pivot,steering,front} of wheels){
       const {x,z}=steering.position
       contact.set(x,geometry.hub-geometry.tread,z).applyEuler(car.rotation)
-      steering.position.y=uprightHeight(plane,contact,geometry)
+      steering.position.y=wheelHubHeight(anchors[front?(steering.position.x<0?'LF':'RF'):(steering.position.x<0?'LB':'RB')].y,plane,contact,geometry,preserveAuthoredHubs)
       steering.rotation.y=front?wheelAngle(state.wheel||0,steering.position.x,geometry.wheelbase):0
       pivot.rotation.x=-(state.travel??s)/geometry.rollingRadius
     }
